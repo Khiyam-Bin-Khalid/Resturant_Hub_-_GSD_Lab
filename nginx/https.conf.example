@@ -1,0 +1,81 @@
+# Restaurant HUB: HTTPS configuration.
+# 1. Point your domain (e.g. restauranthub.example.com or a free *.duckdns.org name) at the VM's public IP.
+# 2. Get a certificate (see README, "Enable HTTPS"), placing fullchain.pem + privkey.pem in nginx/certs/.
+# 3. Copy this file over nginx/conf.d/restaurant-hub.conf, set server_name, then: docker compose restart nginx
+
+# Docker's internal DNS: re-resolve the gateway container on every lookup window, so
+# recreating it (new IP) never leaves Nginx pointing at a dead address.
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+# HTTP: only certificate renewals; everything else is redirected to HTTPS.
+server {
+    listen 80;
+    server_name restauranthub.example.com;
+    location /.well-known/acme-challenge/ { root /var/www/acme; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name restauranthub.example.com;
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+
+    set $app_upstream gateway:8000;   # api-gateway: single entry point of the API
+    root /usr/share/nginx/html;       # the React build (baked into the web image)
+    client_max_body_size 12m;         # menu images up to 10 MB
+    server_tokens off;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # Server-Sent Events: keep the stream open and unbuffered.
+    location ~ ^/api/display/[^/]+/stream$ {
+        proxy_pass http://$app_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+
+    # API: everything under /api goes to the api-gateway.
+    location /api/ {
+        proxy_pass http://$app_upstream;
+        proxy_read_timeout 300s;          # menu uploads wait on cloud storage
+        proxy_send_timeout 300s;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # React app: hashed assets are cached for a year; every other path falls back to index.html.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+        try_files $uri /index.html;
+    }
+}

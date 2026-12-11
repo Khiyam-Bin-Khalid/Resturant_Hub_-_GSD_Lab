@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+/*
+ * Restaurant HUB · menu-board palette
+ * Taken from the reference menu boards: deep neutral black, charcoal panels,
+ * vivid orange for actions, golden amber for highlights and prices, crisp white text.
+ * Type, as on the boards: Oswald condensed uppercase for headings and labels,
+ * Kaushan Script for the occasional hand-lettered accent ("Food Menu", "Special"),
+ * Inter for running text. Dotted leaders join a label to its value, like item … price.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oswald', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-script: 'Kaushan Script', cursive;
+
+  --color-ink-950: #0a0a0a; /* page */
+  --color-ink-900: #0f0f0f; /* sidebar, inputs */
+  --color-ink-850: #131313; /* top bar */
+  --color-ink-800: #181818; /* cards */
+  --color-ink-700: #212121; /* raised: secondary buttons, notes */
+  --color-ink-600: #2b2b2b; /* hover */
+  --color-line: #292929; /* card borders */
+  --color-line-strong: #3b3b3b; /* input borders */
+
+  --color-cream: #ffffff; /* primary text */
+  --color-muted: #b3b3b3; /* secondary text */
+  --color-faint: #7a7a7a; /* tertiary text */
+
+  --color-brand-200: #ffd88a; /* light gold */
+  --color-brand-300: #ffb547; /* golden amber: links, eyebrows, prices */
+  --color-brand-400: #ff9d2e; /* hover */
+  --color-brand-500: #ff8a00; /* menu-board orange: primary actions */
+  --color-brand-600: #e67700; /* pressed */
+  --color-brand-900: #2b1a05; /* tinted surfaces */
+  --color-flame: #ff5a1f; /* red-orange of the board titles ("Food Menu", "SPECIALS") */
+  --color-flame-soft: #ff7a45;
+
+  --color-ok: #5fd38a;
+  --color-ok-bg: #0e2116;
+  --color-warn: #ffc145;
+  --color-warn-bg: #2a1f08;
+  --color-bad: #ff6b57;
+  --color-bad-bg: #2d110d;
+
+  /* theme-dependent helpers (dark values; light overrides below) */
+  --color-on-brand: #0a0a0a; /* text on orange fills */
+  --color-ok-ring: #1a3a26;
+  --color-warn-ring: #3f2e0b;
+  --color-bad-ring: #4d1c15;
+  --color-bad-hover: #3a1510;
+  --color-media: #000000; /* letterbox behind menu images */
+  --color-shade: rgb(0 0 0 / 0.65); /* drop-shadow color for popovers and dialogs */
+  --color-scrim: rgb(0 0 0 / 0.7); /* dialog backdrop */
+  --color-chip: rgb(0 0 0 / 0.7); /* badges over images */
+}
+
+/*
+ * Light theme: the same tokens, swapped. Set by <html data-theme="light">,
+ * which the theme toggle in the top bar writes (see src/lib/theme.jsx).
+ */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ink-950: #f7f5f2;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #fbfaf8;
+  --color-ink-800: #ffffff;
+  --color-ink-700: #f1eee9;
+  --color-ink-600: #e8e4dd;
+  --color-line: #e6e1d9;
+  --color-line-strong: #d3ccc1;
+
+  --color-cream: #141210;
+  --color-muted: #57524b;
+  --color-faint: #8a847b;
+
+  --color-brand-200: #8f4500;
+  --color-brand-300: #b35900;
+  --color-brand-900: #fff3e2;
+  --color-flame: #e8460c;
+  --color-flame-soft: #ff6a2e;
+
+  --color-ok: #1f8a4c;
+  --color-ok-bg: #e6f6ec;
+  --color-warn: #a86a00;
+  --color-warn-bg: #fff5dc;
+  --color-bad: #d23a24;
+  --color-bad-bg: #fdece9;
+
+  --color-on-brand: #1a1209;
+  --color-ok-ring: #bfe5cc;
+  --color-warn-ring: #f2dca6;
+  --color-bad-ring: #f5c4bb;
+  --color-bad-hover: #fadad3;
+  --color-media: #f1eee9;
+  --color-shade: rgb(0 0 0 / 0.1);
+  --color-scrim: rgb(241 238 233 / 0.3);
+  --color-chip: rgb(255 255 255 / 0.9);
+
+  --glow: rgb(255 138 0 / 0.6);
+  --card-highlight: rgb(0 0 0 / 0.04);
+  --band-line: rgb(0 0 0 / 0.025);
+  --band-line-strong: rgb(0 0 0 / 0.03);
+  --band-flame: rgb(255 90 31 / 0.035);
+  --hero-shadow: rgb(0 0 0 / 0.18);
+  --photo-shadow: rgb(0 0 0 / 0.35);
+}
+
+/* non-color variables the components use in arbitrary values (dark defaults) */
+:root {
+  color-scheme: dark;
+  --glow: rgb(255 138 0 / 0.9);
+  --card-highlight: rgb(255 255 255 / 0.04);
+  --band-line: rgb(255 255 255 / 0.018);
+  --band-line-strong: rgb(255 255 255 / 0.025);
+  --band-flame: rgb(255 90 31 / 0.025);
+  --hero-shadow: rgb(0 0 0 / 0.9);
+  --photo-shadow: rgb(0 0 0 / 0.8);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ink-950 text-cream font-sans antialiased;
+    /* faint diagonal bands, as on the menu-board backgrounds */
+    background-image:
+      repeating-linear-gradient(118deg, transparent 0 140px, var(--band-line) 140px 146px, transparent 146px 260px),
+      repeating-linear-gradient(118deg, transparent 0 420px, var(--band-flame) 420px 520px);
+    background-attachment: fixed;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1,
+  h2 {
+    @apply font-display uppercase;
+  }
+  h1 {
+    @apply font-bold tracking-[0.01em];
+  }
+  h2 {
+    @apply font-semibold tracking-[0.03em];
+  }
+  ::selection {
+    @apply bg-brand-500 text-on-brand;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-400;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-gradient-to-b from-ink-800 to-ink-850 shadow-[inset_0_1px_0_var(--card-highlight)];
+  }
+  /* Small uppercase label, Oswald, as used for column headings on the boards */
+  .eyebrow {
+    @apply font-display text-[12px] font-medium uppercase tracking-[0.12em];
+  }
+  /* Solid orange label bar, like "SHAWARMA" / "Main Course" */
+  .label-bar {
+    @apply inline-flex items-center rounded-md bg-brand-500 px-2.5 py-1 font-display text-[12px] font-semibold uppercase tracking-[0.1em] text-on-brand;
+  }
+  /* Item … value with a dotted leader between them */
+  .leader {
+    @apply flex items-baseline gap-3;
+  }
+  .leader::after {
+    content: '';
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 1.5rem;
+    border-bottom: 1px solid var(--color-line-strong);
+    transform: translateY(-0.35em);
+  }
+  /* Dotted divider under the board title */
+  .dotted-rule {
+    @apply h-0 border-t-2 border-dotted border-cream/40;
+  }
+  /* Board item name: condensed uppercase, like "LOREM IPSUM ------ $30" */
+  .item-name {
+    @apply font-display text-[15px] font-medium uppercase tracking-[0.03em] text-cream;
+  }
+  .leader > :last-child {
+    order: 2;
+  }
+  .input {
+    @apply h-12 w-full rounded-xl border border-line-strong bg-ink-900 px-4 text-[15px] text-cream placeholder:text-faint transition-colors focus:border-brand-500 focus:outline-none read-only:text-muted;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out both;
+}
+.animate-rise {
+  animation: rise 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-rise {
+    animation: none;
+  }
+}

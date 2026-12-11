@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+/*
+ * Restaurant HUB · menu-board palette (light)
+ * ink-* are surfaces (light), cream is the primary text color (dark).
+ * Taken from the reference menu boards: deep neutral black, charcoal panels,
+ * vivid orange for actions, golden amber for highlights and prices, crisp white text.
+ * Type, as on the boards: Oswald condensed uppercase for headings and labels,
+ * Kaushan Script for the occasional hand-lettered accent ("Food Menu", "Special"),
+ * Inter for running text. Dotted leaders join a label to its value, like item … price.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oswald', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-script: 'Kaushan Script', cursive;
+
+  --color-ink-950: #f7f5f2; /* page */
+  --color-ink-900: #ffffff; /* sidebar, inputs */
+  --color-ink-850: #fbfaf8; /* top bar */
+  --color-ink-800: #ffffff; /* cards */
+  --color-ink-700: #f1eee9; /* raised: secondary buttons, notes */
+  --color-ink-600: #e8e4dd; /* hover */
+  --color-line: #e6e1d9; /* card borders */
+  --color-line-strong: #d3ccc1; /* input borders */
+
+  --color-cream: #141210; /* primary text */
+  --color-muted: #57524b; /* secondary text */
+  --color-faint: #8a847b; /* tertiary text */
+
+  --color-brand-200: #8f4500; /* deep amber: link hover */
+  --color-brand-300: #b35900; /* golden amber: links, eyebrows, prices */
+  --color-brand-400: #ff9d2e; /* hover */
+  --color-brand-500: #ff8a00; /* menu-board orange: primary actions */
+  --color-brand-600: #e67700; /* pressed */
+  --color-brand-900: #fff3e2; /* tinted surfaces */
+  --color-flame: #e8460c; /* red-orange of the board titles ("Food Menu", "SPECIALS") */
+  --color-flame-soft: #ff6a2e;
+
+  --color-ok: #1f8a4c;
+  --color-ok-bg: #e6f6ec;
+  --color-warn: #a86a00;
+  --color-warn-bg: #fff5dc;
+  --color-bad: #d23a24;
+  --color-bad-bg: #fdece9;
+  --color-on-brand: #1a1209; /* text on orange fills */
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-ink-950 text-cream font-sans antialiased;
+    /* faint diagonal bands, as on the menu-board backgrounds */
+    background-image:
+      repeating-linear-gradient(118deg, transparent 0 140px, rgb(0 0 0 / 0.025) 140px 146px, transparent 146px 260px),
+      repeating-linear-gradient(118deg, transparent 0 420px, rgb(255 90 31 / 0.035) 420px 520px);
+    background-attachment: fixed;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1,
+  h2 {
+    @apply font-display uppercase;
+  }
+  h1 {
+    @apply font-bold tracking-[0.01em];
+  }
+  h2 {
+    @apply font-semibold tracking-[0.03em];
+  }
+  ::selection {
+    @apply bg-brand-500 text-on-brand;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-400;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-gradient-to-b from-ink-800 to-ink-850 shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+  }
+  /* Small uppercase label, Oswald, as used for column headings on the boards */
+  .eyebrow {
+    @apply font-display text-[12px] font-medium uppercase tracking-[0.12em];
+  }
+  /* Solid orange label bar, like "SHAWARMA" / "Main Course" */
+  .label-bar {
+    @apply inline-flex items-center rounded-md bg-brand-500 px-2.5 py-1 font-display text-[12px] font-semibold uppercase tracking-[0.1em] text-on-brand;
+  }
+  /* Item … value with a dotted leader between them */
+  .leader {
+    @apply flex items-baseline gap-3;
+  }
+  .leader::after {
+    content: '';
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 1.5rem;
+    border-bottom: 1px solid var(--color-line-strong);
+    transform: translateY(-0.35em);
+  }
+  /* Dotted divider under the board title */
+  .dotted-rule {
+    @apply h-0 border-t-2 border-dotted border-cream/30;
+  }
+  /* Board item name: condensed uppercase, like "LOREM IPSUM ------ $30" */
+  .item-name {
+    @apply font-display text-[15px] font-medium uppercase tracking-[0.03em] text-cream;
+  }
+  .leader > :last-child {
+    order: 2;
+  }
+  .input {
+    @apply h-12 w-full rounded-xl border border-line-strong bg-ink-900 px-4 text-[15px] text-cream placeholder:text-faint transition-colors focus:border-brand-500 focus:outline-none read-only:text-muted;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out both;
+}
+.animate-rise {
+  animation: rise 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-rise {
+    animation: none;
+  }
+}

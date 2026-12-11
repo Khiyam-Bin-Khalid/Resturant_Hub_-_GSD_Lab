@@ -1,0 +1,45 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+// This service's own .env first; in local development fall back to the shared server/.env.
+// In Docker the variables come from the container environment.
+const here = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: [path.resolve(here, '../../.env'), path.resolve(here, '../../../../.env')], quiet: true });
+
+function requireEnv(keys) {
+  const missing = keys.filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.error(`[restaurant-service] Missing required environment variables: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+}
+
+requireEnv(['MONGODB_URI', 'JWT_SECRET', 'INTERNAL_TOKEN', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']);
+
+export const env = {
+  serviceName: 'restaurant-service',
+  port: Number(process.env.PORT || 8002),
+  isProd: process.env.NODE_ENV === 'production',
+  trustProxy: Number(process.env.TRUST_PROXY_HOPS || 2),
+  mongoUri: process.env.MONGODB_URI,
+  dbName: `${process.env.MONGODB_DB_PREFIX || 'restaurant_hub'}_restaurants`,
+  jwtSecret: process.env.JWT_SECRET,
+  sessionCookie: 'restauranthub_session',
+  internalToken: process.env.INTERNAL_TOKEN,
+  pollSeconds: Number(process.env.DISPLAY_POLL_SECONDS || 10),
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET,
+    folder: process.env.CLOUDINARY_FOLDER || 'restaurant-hub',
+  },
+  upload: {
+    maxBytes: 10 * 1024 * 1024,
+    mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+  },
+  services: {
+    display: process.env.DISPLAY_SERVICE_URL || 'http://localhost:8003',
+    activity: process.env.ACTIVITY_SERVICE_URL || 'http://localhost:8004',
+  },
+};

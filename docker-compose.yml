@@ -1,0 +1,115 @@
+# Restaurant HUB: Node.js + Express microservices behind an Nginx reverse proxy.
+# Every service is built from its own folder (server/services/<name>/Dockerfile);
+# the web image (client/Dockerfile) is Nginx serving the React build.
+#
+#   Internet ──▶ web/nginx :80/:443 ──▶ gateway :8000 ──┬─▶ auth-service        :8001  (DB restaurant_hub_auth)
+#                                                   ├─▶ restaurant-service  :8002  (DB restaurant_hub_restaurants + Cloudinary)
+#                                                   ├─▶ display-service     :8003  (SSE hub, no DB)
+#                                                   ├─▶ activity-service    :8004  (DB restaurant_hub_activity)
+#                                                   └─▶ monitoring-service  :8005  (metrics + health, no DB)
+#
+# Only Nginx publishes ports. Every service is reachable on the private Docker network only;
+# services call each other's /internal/* endpoints with INTERNAL_TOKEN.
+
+x-service: &service
+  restart: unless-stopped
+  env_file: ./server/.env                 # secrets stay on the VM, never in an image
+  environment: &service-env
+    NODE_ENV: production
+    GATEWAY_URL: http://gateway:8000
+    AUTH_SERVICE_URL: http://auth-service:8001
+    RESTAURANT_SERVICE_URL: http://restaurant-service:8002
+    DISPLAY_SERVICE_URL: http://display-service:8003
+    ACTIVITY_SERVICE_URL: http://activity-service:8004
+    MONITORING_SERVICE_URL: http://monitoring-service:8005
+  networks: [backend]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  gateway:
+    <<: *service
+    build: ./server/services/gateway
+    image: restaurant-hub-gateway:latest
+    container_name: restaurant-hub-gateway
+    environment:
+      <<: *service-env
+      PORT: 8000
+      CLIENT_ORIGIN: ""                   # same-origin behind Nginx, CORS not needed
+    expose: ["8000"]
+    deploy: { resources: { limits: { memory: 192M } } }
+    depends_on:
+      auth-service: { condition: service_healthy }
+      restaurant-service: { condition: service_healthy }
+      display-service: { condition: service_healthy }
+      activity-service: { condition: service_healthy }
+      monitoring-service: { condition: service_healthy }
+
+  auth-service:
+    <<: *service
+    build: ./server/services/auth-service
+    image: restaurant-hub-auth:latest
+    container_name: restaurant-hub-auth
+    environment: { <<: *service-env, PORT: 8001 }
+    expose: ["8001"]
+    deploy: { resources: { limits: { memory: 192M } } }
+
+  restaurant-service:
+    <<: *service
+    build: ./server/services/restaurant-service
+    image: restaurant-hub-restaurant:latest
+    container_name: restaurant-hub-restaurant
+    environment: { <<: *service-env, PORT: 8002 }
+    expose: ["8002"]
+    deploy: { resources: { limits: { memory: 320M } } }   # menu images are buffered in memory
+
+  display-service:
+    <<: *service
+    build: ./server/services/display-service
+    image: restaurant-hub-display:latest
+    container_name: restaurant-hub-display
+    environment: { <<: *service-env, PORT: 8003 }
+    expose: ["8003"]
+    deploy: { resources: { limits: { memory: 192M } } }
+
+  activity-service:
+    <<: *service
+    build: ./server/services/activity-service
+    image: restaurant-hub-activity:latest
+    container_name: restaurant-hub-activity
+    environment: { <<: *service-env, PORT: 8004 }
+    expose: ["8004"]
+    deploy: { resources: { limits: { memory: 192M } } }
+
+  monitoring-service:
+    <<: *service
+    build: ./server/services/monitoring-service
+    image: restaurant-hub-monitoring:latest
+    container_name: restaurant-hub-monitoring
+    environment: { <<: *service-env, PORT: 8005, METRICS_SCOPE: host }
+    expose: ["8005"]
+    deploy: { resources: { limits: { memory: 192M } } }
+
+  nginx:
+    build: ./client                                # React build served by Nginx
+    image: restaurant-hub-web:latest
+    container_name: restaurant-hub-nginx
+    restart: unless-stopped
+    depends_on:
+      gateway: { condition: service_healthy }
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro        # / → React app, /api → gateway
+      - ./nginx/certs:/etc/nginx/certs:ro          # TLS certificate + key (see README)
+      - ./nginx/acme:/var/www/acme:ro              # Let's Encrypt HTTP-01 challenge files
+    networks: [backend]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  backend:
+    name: restaurant-hub-backend
