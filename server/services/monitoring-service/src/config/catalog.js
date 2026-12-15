@@ -6,7 +6,7 @@ export const MICROSERVICES = [
     key: 'restaurant',
     name: 'restaurant-service',
     port: 8002,
-    role: 'Restaurants, subscriptions, menu versions, Cloudinary',
+    role: 'Restaurants, subscriptions, menu versions, Amazon S3',
     db: 'restaurants',
     collections: ['restaurants', 'menus', 'counters'],
   },

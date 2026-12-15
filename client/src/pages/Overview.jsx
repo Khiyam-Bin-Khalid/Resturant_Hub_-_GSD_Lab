@@ -90,7 +90,7 @@ export default function Overview() {
   const h = data.health || {};
   const healthRows = [
     ['Application API', { ok: true }, 'Express REST API'],
-    ['Cloud storage', h.storage, 'Cloudinary menu images'],
+    ['Cloud storage', h.storage, 'Amazon S3 menu images'],
     ['Cloud database', h.database, 'MongoDB Atlas'],
   ];
 

@@ -1,6 +1,6 @@
        /**
         * restaurant-service: restaurants, subscriptions and menu versions.
-* Owns database <prefix>_restaurants (restaurants, menus, counters) and the Cloudinary menu images.
+* Owns database <prefix>_restaurants (restaurants, menus, counters) and the Amazon S3 menu images.
         */
        import { env } from './config/env.js';
        import app from './app.js';

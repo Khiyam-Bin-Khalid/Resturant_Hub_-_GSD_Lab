@@ -3,7 +3,7 @@
 # the web image (client/Dockerfile) is Nginx serving the React build.
 #
 #   Internet ──▶ web/nginx :80/:443 ──▶ gateway :8000 ──┬─▶ auth-service        :8001  (DB restaurant_hub_auth)
-#                                                   ├─▶ restaurant-service  :8002  (DB restaurant_hub_restaurants + Cloudinary)
+#                                                   ├─▶ restaurant-service  :8002  (DB restaurant_hub_restaurants + Amazon S3)
 #                                                   ├─▶ display-service     :8003  (SSE hub, no DB)
 #                                                   ├─▶ activity-service    :8004  (DB restaurant_hub_activity)
 #                                                   └─▶ monitoring-service  :8005  (metrics + health, no DB)

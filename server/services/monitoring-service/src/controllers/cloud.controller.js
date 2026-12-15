@@ -33,7 +33,7 @@ export async function getCloud(req, res) {
         collections: m.collections,
       })),
     },
-    storage: facts?.storage || { service: 'Cloudinary', cloudName: '—', folder: '—', objects: 0, bytes: 0 },
+    storage: facts?.storage || { service: 'Amazon S3', cloudName: '—', folder: '—', objects: 0, bytes: 0 },
     microservices: MICROSERVICES.map((m) => ({ ...m, health: health?.services?.[m.key] || null })),
     health,
     pollSeconds: env.pollSeconds,

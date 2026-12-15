@@ -11,7 +11,7 @@ const menuSchema = new Schema(
     status: { type: String, enum: ['draft', 'active', 'archived'], default: 'draft', index: true },
 
     imageUrl: { type: String, required: true },
-    storageKey: { type: String, required: true }, // Cloudinary public_id (object key)
+    storageKey: { type: String, required: true }, // Amazon S3 object key
     originalName: String,
     format: String,
     bytes: Number,

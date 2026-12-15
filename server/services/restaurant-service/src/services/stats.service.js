@@ -25,9 +25,9 @@ export async function getStorageStats() {
   const conn = mongoose.connection;
   return {
     storage: {
-      service: 'Cloudinary',
-      cloudName: env.cloudinary.cloudName,
-      folder: `${env.cloudinary.folder}/menus`,
+      service: 'Amazon S3',
+      cloudName: `${env.s3.bucket} (${env.s3.region})`,
+      folder: `${env.s3.prefix}/menus`,
       objects,
       bytes: agg[0]?.total || 0,
     },

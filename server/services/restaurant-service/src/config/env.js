@@ -15,7 +15,7 @@ function requireEnv(keys) {
   }
 }
 
-requireEnv(['MONGODB_URI', 'JWT_SECRET', 'INTERNAL_TOKEN', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']);
+requireEnv(['MONGODB_URI', 'JWT_SECRET', 'INTERNAL_TOKEN', 'S3_BUCKET']);
 
 export const env = {
   serviceName: 'restaurant-service',
@@ -28,11 +28,11 @@ export const env = {
   sessionCookie: 'restauranthub_session',
   internalToken: process.env.INTERNAL_TOKEN,
   pollSeconds: Number(process.env.DISPLAY_POLL_SECONDS || 10),
-  cloudinary: {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
-    apiKey: process.env.CLOUDINARY_API_KEY,
-    apiSecret: process.env.CLOUDINARY_API_SECRET,
-    folder: process.env.CLOUDINARY_FOLDER || 'restaurant-hub',
+  s3: {
+    bucket: process.env.S3_BUCKET,
+    region: process.env.AWS_REGION || 'us-east-1',
+    prefix: process.env.S3_PREFIX || 'restaurant-hub',
+    publicBaseUrl: process.env.S3_PUBLIC_BASE_URL || '',
   },
   upload: {
     maxBytes: 10 * 1024 * 1024,

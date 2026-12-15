@@ -31,7 +31,7 @@ export async function uploadDraft(restaurant, file) {
     version = (last?.version || 0) + 1;
   }
 
-  const result = await uploadImage(file.buffer, { restaurantId: restaurant.restaurantId, version });
+  const result = await uploadImage(file.buffer, { restaurantId: restaurant.restaurantId, version, mimeType: file.mimetype });
   const draft = await Menu.create({
     restaurant: restaurant._id,
     restaurantId: restaurant.restaurantId,

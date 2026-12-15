@@ -1,6 +1,6 @@
 /**
  * Seeds demo restaurants through the public REST API, exactly as an administrator would:
- * sign in → add restaurant → upload menu image (Cloudinary) → publish.
+ * sign in → add restaurant → upload menu image (Amazon S3) → publish.
  *
  *   npm run seed                       # against http://localhost:8000
  *   npm run seed -- http://localhost   # against the Docker / Nginx deployment
