@@ -4,13 +4,22 @@
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
+# Ubuntu mirrors are sometimes mid-sync: retry instead of aborting the whole setup.
+apt_update() {
+  for _ in 1 2 3 4 5 6 7 8; do
+    apt-get update -y -o APT::Update::Error-Mode=any && return 0
+    rm -rf /var/lib/apt/lists/*; sleep 15
+  done
+  return 1
+}
+
 # 2 GB swap: a t3.micro has 1 GB RAM, enough to run the 7 containers but not to build them all.
 if [ ! -f /swapfile ]; then
   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-apt-get update -y
+apt_update
 apt-get install -y ca-certificates curl git unzip
 
 # Docker Engine + Compose plugin (official repository)
@@ -18,7 +27,7 @@ install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
 chmod a+r /etc/apt/keyrings/docker.asc
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" > /etc/apt/sources.list.d/docker.list
-apt-get update -y
+apt_update
 apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 usermod -aG docker ubuntu
 systemctl enable --now docker

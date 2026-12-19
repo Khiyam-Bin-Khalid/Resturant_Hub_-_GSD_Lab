@@ -1,0 +1,55 @@
+{
+  "CallerReference": "restaurant-hub-images-20261218",
+  "Comment": "Restaurant HUB private S3 image delivery",
+  "Enabled": true,
+  "IsIPV6Enabled": true,
+  "PriceClass": "PriceClass_100",
+  "HttpVersion": "http2",
+  "Origins": {
+    "Quantity": 1,
+    "Items": [
+      {
+        "Id": "RestaurantHubS3Origin",
+        "DomainName": "restaurant-hub-darkhorse-837814710406-ap-southeast-2.s3.ap-southeast-2.amazonaws.com",
+        "S3OriginConfig": {
+          "OriginAccessIdentity": ""
+        },
+        "OriginAccessControlId": "ESBA7KJ4X2JL"
+      }
+    ]
+  },
+  "DefaultCacheBehavior": {
+    "TargetOriginId": "RestaurantHubS3Origin",
+    "ViewerProtocolPolicy": "redirect-to-https",
+    "AllowedMethods": {
+      "Quantity": 2,
+      "Items": ["GET", "HEAD"],
+      "CachedMethods": {
+        "Quantity": 2,
+        "Items": ["GET", "HEAD"]
+      }
+    },
+    "ForwardedValues": {
+      "QueryString": false,
+      "Cookies": {
+        "Forward": "none"
+      },
+      "Headers": {
+        "Quantity": 0
+      }
+    },
+    "MinTTL": 0,
+    "DefaultTTL": 86400,
+    "MaxTTL": 31536000,
+    "Compress": true
+  },
+  "ViewerCertificate": {
+    "CloudFrontDefaultCertificate": true
+  },
+  "Restrictions": {
+    "GeoRestriction": {
+      "RestrictionType": "none",
+      "Quantity": 0
+    }
+  }
+}
