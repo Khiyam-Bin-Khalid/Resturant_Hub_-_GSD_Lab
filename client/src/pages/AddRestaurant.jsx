@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner, Button, Card, CardTitle, Field, LinkButton, PageHeader } from '../components/ui';
+import { Banner, Button, Card, CardTitle, Field, LinkButton, PageHeader, Toggle } from '../components/ui';
 import { api } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { PaymentFields, PlanPicker } from '../components/subscriptions';
 
 const STEPS = [
   ['01', 'Create restaurant', 'An ID and display URL are assigned.'],
-  ['02', 'Upload a menu image', 'Keep images in cloud object storage.'],
-  ['03', 'Publish to the display', 'Only this restaurant receives the update.'],
+  ['02', 'Create a manager login', 'They add the menu, prices and background.'],
+  ['03', 'Approve their plan', 'The display turns on and the expiry date is set.'],
 ];
 
 export default function AddRestaurant() {
   const navigate = useNavigate();
   const { data } = useApi('/restaurants/next-id');
   const [name, setName] = useState('');
-  const [active, setActive] = useState(true);
+  const { data: planData } = useApi('/subscriptions/plans');
+  const [activateNow, setActivateNow] = useState(false);
+  const [months, setMonths] = useState(6);
+  const [payment, setPayment] = useState({ paymentAmount: '', paymentStatus: 'pending' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const nextId = data?.restaurantId || '…';
@@ -26,7 +30,11 @@ export default function AddRestaurant() {
     try {
       const { restaurant } = await api.post('/restaurants', {
         name,
-        subscriptionStatus: active ? 'active' : 'paused',
+        ...(activateNow && {
+          durationMonths: months,
+          paymentStatus: payment.paymentStatus,
+          ...(payment.paymentAmount !== '' && { paymentAmount: Number(payment.paymentAmount) }),
+        }),
       });
       navigate(`/restaurants/${restaurant.restaurantId}`, { state: { created: true } });
     } catch (err) {
@@ -40,7 +48,7 @@ export default function AddRestaurant() {
       <PageHeader
         crumbs="Restaurants / Add restaurant"
         title="Bring a new restaurant online"
-        subtitle="Create a record first. Upload and publish its menu next."
+        subtitle="Create the record first, then give its manager a login."
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1.8fr_1fr]">
         <Card className="px-7 py-8">
@@ -71,28 +79,23 @@ export default function AddRestaurant() {
               </Field>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setActive((a) => !a)}
-              className={`mt-6 w-full rounded-xl px-4 py-5 text-left ring-1 ring-inset transition-colors ${
-                active ? 'bg-ok-bg ring-ok-ring' : 'bg-warn-bg ring-warn-ring'
-              }`}
-              aria-pressed={active}
-            >
-              <span className={`flex items-center gap-2 text-[15px] font-medium ${active ? 'text-ok' : 'text-warn'}`}>
-                <span className={`size-2.5 rounded-full ${active ? 'bg-ok' : 'bg-warn'}`} />
-                {active ? 'Active subscription' : 'Paused subscription'}
-                <span className="ml-auto text-[12px] font-normal text-muted">Click to {active ? 'pause' : 'activate'}</span>
-              </span>
-              <span className="mt-2 block text-[13px] text-muted">
-                {active
-                  ? 'The display can show a menu as soon as one is published.'
-                  : 'The display stays unavailable until you activate the subscription.'}
-              </span>
-            </button>
+            <div className="mt-6 rounded-xl bg-ink-700/60 px-4 py-5 ring-1 ring-inset ring-line">
+              <Toggle
+                label="Activate a subscription now"
+                hint="Leave this off when the manager should choose a plan and request it."
+                checked={activateNow}
+                onChange={setActivateNow}
+              />
+              {activateNow && planData && (
+                <div className="mt-5 space-y-5">
+                  <PlanPicker plans={planData.plans} value={months} onChange={setMonths} />
+                  <PaymentFields value={payment} onChange={setPayment} />
+                </div>
+              )}
+            </div>
 
             <div className="mt-6 flex flex-wrap gap-4">
-              <Button type="submit" loading={busy} disabled={!name.trim()} className="min-w-[260px]">
+              <Button type="submit" loading={busy} disabled={!name.trim() || (activateNow && !planData)} className="min-w-[260px]">
                 Create restaurant
               </Button>
               <LinkButton to="/restaurants" variant="secondary" className="min-w-[160px]">

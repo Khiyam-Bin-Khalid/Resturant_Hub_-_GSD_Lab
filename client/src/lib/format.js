@@ -51,8 +51,30 @@ export function relative(value) {
   return `${Math.floor(s / 86400)}d ago`;
 }
 
-export const menuLabel = (r) => (r.activeMenu ? `Published · v${r.activeMenu.version}` : 'No menu');
-export const subLabel = (s) => (s === 'active' ? 'Active' : 'Paused');
+export const CURRENCY = 'Rs.';
+/** 1200 → "Rs. 1,200"; 99.5 → "Rs. 99.50" */
+export function money(n) {
+  if (n == null) return '';
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return `${CURRENCY} ${n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+}
+
+export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** What the restaurant's screen shows, in words. */
+export const menuLabel = (r) =>
+  r.shownMenu === 'board' ? `Price board · ${plural(r.boardItemCount, 'item')}` : r.activeMenu ? `Image · v${r.activeMenu.version}` : 'No menu';
+
+export const SUB_LABEL = { active: 'Active', paused: 'Deactivated', expired: 'Expired', none: 'No plan', replaced: 'Replaced' };
+export const durationLabel = (months) => (months === 12 ? '1 year (12 months)' : `${months} months`);
+
+/** "12 days left", "ends today" */
+export function timeLeft(end) {
+  if (!end) return '';
+  const days = Math.floor((new Date(end) - Date.now()) / 86_400_000);
+  if (days < 0) return 'ended';
+  return days === 0 ? 'ends within a day' : `${plural(days, 'day')} left`;
+}
 
 /** Ask Cloudinary for a resized, auto-format copy of an image (keeps the original untouched). */
 export function cld(url, width) {

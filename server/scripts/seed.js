@@ -1,6 +1,6 @@
 /**
  * Seeds demo restaurants through the public REST API, exactly as an administrator would:
- * sign in → add restaurant → upload menu image (Amazon S3) → publish.
+ * sign in → add restaurant with a 12-month plan → upload menu image (Amazon S3) → publish.
  *
  *   npm run seed                       # against http://localhost:8000
  *   npm run seed -- http://localhost   # against the Docker / Nginx deployment
@@ -66,7 +66,7 @@ for (const spec of RESTAURANTS) {
     console.log(`= ${spec.name} already exists, skipped`);
     continue;
   }
-  const { restaurant } = await call('POST', '/restaurants', { name: spec.name });
+  const { restaurant } = await call('POST', '/restaurants', { name: spec.name, durationMonths: 12 });
   const rid = restaurant.restaurantId;
   for (const file of spec.menus) {
     const draft = await upload(rid, file);

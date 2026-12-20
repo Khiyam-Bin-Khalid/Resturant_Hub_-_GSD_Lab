@@ -5,6 +5,10 @@ import morgan from 'morgan';
 import { env } from './config/env.js';
 import healthRoutes from './routes/health.routes.js';
 import restaurantRoutes from './routes/restaurant.routes.js';
+import boardRoutes from './routes/board.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
+import subscriptionRoutes from './routes/subscription.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import internalRoutes from './routes/internal.routes.js';
 import { notFound, errorHandler } from './middleware/error.middleware.js';
 
@@ -25,6 +29,10 @@ app.use(
 /* ---------- Routes ---------- */
 app.use('/health', healthRoutes);
 app.use('/api/restaurants', restaurantRoutes);
+app.use('/api/menu', boardRoutes);
+app.use('/api/upload', uploadRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/internal', internalRoutes);
 
 /* ---------- Errors ---------- */

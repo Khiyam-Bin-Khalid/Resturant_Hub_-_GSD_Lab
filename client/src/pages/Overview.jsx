@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { CreditCard, Image, Monitor, Store, UtensilsCrossed } from 'lucide-react';
 import { BoardHeading, Card, CardTitle, ErrorState, LinkButton, Spinner, Stat } from '../components/ui';
 import { useApi } from '../lib/useApi';
-import { dateTimeUTC, timeUTC } from '../lib/format';
+import { SUB_LABEL, dateTimeUTC, menuLabel, timeUTC } from '../lib/format';
 
 /* ---------- Menu-board building blocks ---------- */
 
@@ -85,7 +85,7 @@ export default function Overview() {
   if (loading && !data) return <Spinner />;
   if (error && !data) return <ErrorState error={error} onRetry={reload} />;
 
-  const published = restaurants.filter((r) => r.activeMenu).slice(0, 4);
+  const published = restaurants.filter((r) => r.shownMenu).slice(0, 4);
   const access = restaurants.slice(0, 4);
   const h = data.health || {};
   const healthRows = [
@@ -114,15 +114,15 @@ export default function Overview() {
             <p className="font-script text-[52px] leading-none text-flame sm:text-[68px]">Restaurant Hub</p>
             <h1 className="mt-2 text-[30px] leading-none tracking-[0.14em] text-cream sm:text-[40px]">Central Admin</h1>
             <p className="mx-auto mt-5 max-w-[620px] font-display text-[17px] font-light leading-relaxed tracking-[0.02em] text-muted">
-              Keep every menu fresh and every screen connected. Upload once, preview, publish, and each restaurant’s
+              Keep every menu fresh and every screen connected. Managers change a price, and their restaurant’s
               dedicated display updates on its own.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <LinkButton to="/restaurants/new" className="min-w-[200px]">
                 Add restaurant
               </LinkButton>
-              <LinkButton to="/menus" variant="soft" className="min-w-[200px]">
-                Publish a menu
+              <LinkButton to="/subscriptions" variant="soft" className="min-w-[200px]">
+                Manage subscriptions
               </LinkButton>
             </div>
           </div>
@@ -148,7 +148,7 @@ export default function Overview() {
                 key={r.id}
                 to={`/restaurants/${r.restaurantId}`}
                 name={r.name}
-                value={`v${r.menuVersion}`}
+                value={menuLabel(r)}
                 valueClass="text-brand-300"
                 note={`${r.restaurantId} · updated ${dateTimeUTC(r.lastMenuUpdate, { year: false })}`}
               />
@@ -172,8 +172,8 @@ export default function Overview() {
                 key={r.id}
                 to="/subscriptions"
                 name={r.name}
-                value={r.subscriptionStatus === 'active' ? 'Active' : 'Paused'}
-                valueClass={r.subscriptionStatus === 'active' ? 'text-ok' : 'text-warn'}
+                value={SUB_LABEL[r.subscriptionStatus]}
+                valueClass={r.subscriptionStatus === 'active' ? 'text-ok' : r.subscriptionStatus === 'expired' ? 'text-bad' : 'text-warn'}
                 note={`${r.displayPath} · ${r.displayOnline ? 'screen online' : 'no screen connected'}`}
               />
             ))}
@@ -199,7 +199,7 @@ export default function Overview() {
       {/* ---------- Numbers ---------- */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat icon={Store} label="Restaurants" value={data.stats.restaurants} hint="Across your workspace" />
-        <Stat icon={CreditCard} label="Active subscriptions" value={data.stats.activeSubscriptions} hint="Displays enabled" />
+        <Stat icon={CreditCard} label="Active subscriptions" value={data.stats.activeSubscriptions} hint={`${data.stats.pendingRequests} waiting for approval · ${data.stats.expiredSubscriptions} expired`} />
         <Stat icon={Image} label="Published menus" value={data.stats.publishedMenus} hint="Live on a display" />
         <Stat icon={Monitor} label="Online displays" value={data.stats.onlineDisplays} hint={`Checks every ${data.pollSeconds} seconds`} />
       </div>

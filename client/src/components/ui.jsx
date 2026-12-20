@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Loader2, TriangleAlert, X } from 'lucide-react';
+import { SUB_LABEL } from '../lib/format';
 
 /* ---------- Brand ---------- */
 /** Serving cloche on a black tile: the Restaurant HUB mark. */
@@ -229,8 +230,26 @@ export function Pill({ tone = 'neutral', children }) {
   return <span className={`inline-flex h-7 items-center rounded-full px-3 text-[12px] font-medium ${PILL[tone]}`}>{children}</span>;
 }
 
+const SUB_TONE = { active: 'ok', paused: 'gold', expired: 'bad' };
 export function SubscriptionPill({ status }) {
-  return status === 'active' ? <Pill tone="ok">Active</Pill> : <Pill tone="gold">Paused</Pill>;
+  return <Pill tone={SUB_TONE[status]}>{SUB_LABEL[status] || status}</Pill>;
+}
+
+/** On / off switch with a label; `hint` explains what it does. */
+export function Toggle({ checked, onChange, label, hint, disabled }) {
+  return (
+    <label className={`flex items-start justify-between gap-5 ${disabled ? 'opacity-50' : 'cursor-pointer'}`}>
+      <span>
+        <span className="block text-[14px] text-cream">{label}</span>
+        {hint && <span className="mt-1 block text-[12px] text-faint">{hint}</span>}
+      </span>
+      <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span
+        aria-hidden="true"
+        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-ink-600 ring-1 ring-inset ring-line-strong transition-colors after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-cream after:transition-transform peer-checked:bg-brand-500 peer-checked:ring-brand-500 peer-checked:after:translate-x-5 peer-checked:after:bg-on-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-400"
+      />
+    </label>
+  );
 }
 
 export function Spinner({ label = 'Loading' }) {
@@ -278,12 +297,40 @@ export function Modal({ open, onClose, children, width = 'max-w-[560px]' }) {
       <div
         role="dialog"
         aria-modal="true"
-        className={`animate-rise w-full ${width} rounded-3xl border border-line bg-ink-800 p-7 shadow-2xl shadow-shade`}
+        className={`animate-rise max-h-[92vh] w-full overflow-y-auto ${width} rounded-3xl border border-line bg-ink-800 p-7 shadow-2xl shadow-shade`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {children}
       </div>
     </div>
+  );
+}
+
+/** "Are you sure?" for anything that removes data. onConfirm may be async; its error is shown here. */
+export function ConfirmModal({ title, children, confirmLabel, onConfirm, onClose }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal open onClose={onClose}>
+      <h2 className="text-[24px] font-semibold text-cream">{title}</h2>
+      <div className="mt-4 text-[15px] leading-relaxed text-muted">{children}</div>
+      {error && <Banner tone="danger" className="mt-5">{error.message}</Banner>}
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-[1.4fr_1fr]">
+        <Button variant="danger" loading={busy} onClick={confirm}>{confirmLabel}</Button>
+        <Button variant="secondary" onClick={onClose}>Cancel</Button>
+      </div>
+    </Modal>
   );
 }
 
@@ -297,7 +344,7 @@ export function ConfirmDeactivate({ restaurant, open, onCancel, onConfirm, loadi
         This pauses {restaurant.displayPath}. Guests will see a temporary unavailability screen instead of the menu.
       </p>
       <Banner tone="warning" title="Your menu is safe" className="mt-5">
-        The uploaded image and history are kept in cloud storage.
+        Menus, images and history are kept. The expiry date does not change.
       </Banner>
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-[1.4fr_1fr]">
         <Button variant="danger" onClick={onConfirm} loading={loading}>

@@ -3,7 +3,7 @@ import { env } from '../config/env.js';
 import { HttpError } from '../utils/httpError.js';
 
 /** Multipart field "image": kept in memory, then streamed to cloud storage (never written to disk). */
-export const uploadMenuImage = multer({
+export const uploadImageFile = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: env.upload.maxBytes, files: 1 },
   fileFilter: (req, file, cb) => {

@@ -4,7 +4,7 @@ import { callService } from '../utils/serviceClient.js';
 /**
  * Display state comes from restaurant-service. The last known state per restaurant is kept
  * in memory: if restaurant-service is briefly unavailable, screens keep their menu
- * (marked stale) instead of showing an error.
+ * (marked stale) instead of showing an error, but never past the subscription's expiry date.
  */
 const cache = new Map(); // restaurantId -> state
 
@@ -20,7 +20,10 @@ export async function getDisplayState(restaurantId) {
     return state;
   } catch (err) {
     const cached = cache.get(restaurantId);
-    if (cached) return { ...cached, stale: true };
+    if (cached) {
+      const lapsed = cached.validUntil && new Date(cached.validUntil) <= new Date();
+      return { ...cached, ...(lapsed ? { state: 'expired', menu: null, board: null } : {}), stale: true };
+    }
     throw err;
   }
 }

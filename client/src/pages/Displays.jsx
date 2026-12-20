@@ -1,12 +1,12 @@
 import { Monitor } from 'lucide-react';
 import { Card, ErrorState, LinkButton, PageHeader, Spinner } from '../components/ui';
 import { useApi } from '../lib/useApi';
-import { cld, relative } from '../lib/format';
+import { SUB_LABEL, cld, menuLabel, relative } from '../lib/format';
 
 function statusLine(r) {
   const parts = [];
-  if (r.subscriptionStatus !== 'active') parts.push('Paused subscription');
-  parts.push(r.activeMenu ? `Published · v${r.activeMenu.version}` : 'No menu');
+  if (r.subscriptionStatus !== 'active') parts.push(`Disabled: ${SUB_LABEL[r.subscriptionStatus].toLowerCase()}`);
+  parts.push(menuLabel(r));
   parts.push(r.displayOnline ? 'Online' : `Last seen ${relative(r.displayLastSeen)}`);
   return parts.join(' · ');
 }
@@ -17,12 +17,12 @@ export default function Displays() {
 
   return (
     <>
-      <PageHeader kicker="On every screen" title="Digital displays" subtitle="One dedicated address per restaurant. New menus arrive without a manual refresh." />
+      <PageHeader kicker="On every screen" title="Digital displays" subtitle="One dedicated address per restaurant. Changes arrive without a manual refresh." />
 
       <Card className="mb-6 bg-ink-700 px-4 py-4">
         <p className="text-[15px] text-cream">Open the restaurant URL on a TV, tablet or browser in full-screen mode.</p>
         <p className="mt-1.5 text-[12px] text-muted">
-          Screens receive new menus instantly over a live connection (Server-Sent Events) and also check every 10 seconds as a
+          Screens receive changes instantly over a live connection (Server-Sent Events) and also check every 10 seconds as a
           fallback. Each screen requests only its own restaurant ID.
         </p>
       </Card>
@@ -36,13 +36,14 @@ export default function Displays() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {list.map((r) => {
-            const visible = r.activeMenu && r.subscriptionStatus === 'active';
+            const enabled = r.subscriptionStatus === 'active';
+            const image = r.shownMenu === 'image' ? cld(r.activeMenu.imageUrl, 700) : r.background?.url;
             return (
               <Card key={r.id} className="flex flex-col p-6">
                 <div className="relative">
-                  {visible ? (
+                  {enabled && r.shownMenu && image ? (
                     <img
-                      src={cld(r.activeMenu.imageUrl, 700)}
+                      src={image}
                       alt={`${r.name} display`}
                       className="aspect-video w-full rounded-lg bg-media object-cover"
                       loading="lazy"
@@ -50,13 +51,16 @@ export default function Displays() {
                   ) : (
                     <div className="grid aspect-video place-items-center rounded-lg bg-ink-900">
                       <span className="flex flex-col items-center gap-2 text-[13px] text-muted">
-                        <Monitor className="size-5" strokeWidth={1.5} /> Menu unavailable
+                        <Monitor className="size-5" strokeWidth={1.5} /> {!enabled ? 'Display disabled' : r.shownMenu ? menuLabel(r) : 'No menu yet'}
                       </span>
                     </div>
                   )}
+                  <span className={`absolute left-3 top-3 rounded-full bg-chip px-2.5 py-1 text-[11px] backdrop-blur ${enabled ? 'text-ok' : 'text-bad'}`}>
+                    {enabled ? 'Active' : 'Disabled'}
+                  </span>
                   {r.displayOnline && (
                     <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-chip px-2.5 py-1 text-[11px] text-ok backdrop-blur">
-                      <span className="size-1.5 animate-pulse rounded-full bg-ok" /> Live
+                      <span className="size-1.5 animate-pulse rounded-full bg-ok" /> Screen online
                     </span>
                   )}
                 </div>

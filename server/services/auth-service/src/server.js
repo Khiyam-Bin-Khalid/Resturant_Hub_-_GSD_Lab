@@ -1,10 +1,10 @@
 /**
- * auth-service: administrator accounts and sessions. Owns database <prefix>_auth (admins).
+ * auth-service: accounts (super admin, restaurant managers) and sessions. Owns database <prefix>_auth (users).
  */
 import { env } from './config/env.js';
 import app from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
-import { ensureAdmin } from './services/admin.service.js';
+import { ensureAdmin } from './services/user.service.js';
 
 async function start() {
   await connectDB();

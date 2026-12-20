@@ -9,7 +9,9 @@
     "dev": "node scripts/dev.js",
     "start": "node scripts/dev.js --no-watch",
     "seed": "node scripts/seed.js",
-    "migrate": "node scripts/migrate-to-microservices.js"
+    "migrate": "node scripts/migrate-to-microservices.js",
+    "demo:expire": "node scripts/expire-subscription.js",
+    "test": "node --test tests/api.test.js"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

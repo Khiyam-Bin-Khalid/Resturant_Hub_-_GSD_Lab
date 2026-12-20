@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Monitor, TriangleAlert, WifiOff } from 'lucide-react';
+import { CalendarX2, Monitor, TriangleAlert, WifiOff } from 'lucide-react';
+import MenuBoard from '../components/MenuBoard';
 import { cld } from '../lib/format';
 
 /**
  * Customer-facing display: /display/RESTxxx
  *  - Live updates over Server-Sent Events (instant)
  *  - Polling every `pollSeconds` as a fallback and heartbeat
- *  - Last good menu cached in localStorage so the screen survives connection loss
+ *  - Last good menu cached in localStorage so the screen survives connection loss,
+ *    but never past the subscription's expiry date
+ * Shows the dynamic price board or the published menu image. Read-only.
  */
 const cacheKey = (rid) => `restauranthub:display:${rid}`;
 
@@ -64,20 +67,40 @@ export default function Display() {
   const [idle, setIdle] = useState(false);
   const versionRef = useRef(state?.menu?.version || 0);
   const pollRef = useRef(10);
+  const lastRef = useRef(null); // last state received from the server
+  const toastTimer = useRef(null);
+  const [now, setNow] = useState(() => Date.now());
 
   /** Apply a state received from SSE or polling. Images are preloaded so the swap is seamless. */
   const apply = useCallback(
     async (next) => {
       if (!next || !next.state) return;
       pollRef.current = next.pollSeconds || 10;
-      if (next.state === 'ready' && next.menu) {
+      // Polling and push can overtake each other: never go back to an older state.
+      const last = lastRef.current;
+      const behind = (last?.asOf || 0) - (next.asOf || 0);
+      if (behind > 0 && behind < 60_000) return;
+      lastRef.current = next;
+      const updated = (message) => {
+        setToast(message);
+        clearTimeout(toastTimer.current);
+        toastTimer.current = setTimeout(() => setToast(null), 6000);
+      };
+      if (next.state === 'ready' && next.board) {
+        const url = next.board.backgroundUrl;
+        if (url && url !== last?.board?.backgroundUrl) {
+          await preload(url);
+          if (lastRef.current !== next) return;
+        }
+        if (last?.board && last.board.revision !== next.board.revision) updated('Menu updated');
+        versionRef.current = 0;
+        localStorage.setItem(cacheKey(rid), JSON.stringify(next));
+      } else if (next.state === 'ready' && next.menu) {
         const prev = versionRef.current;
         if (next.menu.version !== prev) {
           await preload(cld(next.menu.imageUrl, 2560));
-          if (prev) {
-            setToast(`New menu · Version ${next.menu.version}`);
-            setTimeout(() => setToast(null), 6000);
-          }
+          if (lastRef.current !== next) return;
+          if (prev) updated(`New menu · Version ${next.menu.version}`);
         }
         versionRef.current = next.menu.version;
         localStorage.setItem(cacheKey(rid), JSON.stringify(next));
@@ -133,6 +156,12 @@ export default function Display() {
     return () => es.close();
   }, [rid, apply, simulateOffline]);
 
+  /* While offline nobody tells this screen that the subscription ended: check the date here */
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+
   /* Keep the screen awake on TVs/tablets that support it */
   useEffect(() => {
     let lock;
@@ -174,6 +203,9 @@ export default function Display() {
   }, [state?.name]);
 
   const brand = state?.name || 'Restaurant HUB';
+  // Only for a saved copy: with a connection the server decides, whatever this device's clock says.
+  const lapsed = (offline || state?.fromCache) && state?.validUntil && new Date(state.validUntil).getTime() <= now;
+  const showing = !lapsed && state?.state === 'ready' && (state.menu || state.board);
   let content;
 
   if (!state) {
@@ -200,6 +232,26 @@ export default function Display() {
         footer={`${rid} · Restaurant not found`}
       />
     );
+  } else if (state.state === 'expired' || lapsed) {
+    content = (
+      <StateScreen
+        brand={brand}
+        icon={CalendarX2}
+        title="Subscription Expired"
+        body="This restaurant's digital menu subscription has ended. Please contact the administrator."
+        footer={`${rid} · Display disabled`}
+      />
+    );
+  } else if (state.state === 'inactive') {
+    content = (
+      <StateScreen
+        brand={brand}
+        icon={Monitor}
+        title="This display isn’t active yet."
+        body="The menu will appear here as soon as the restaurant’s subscription is activated."
+        footer={`${rid} · Waiting for activation`}
+      />
+    );
   } else if (state.state === 'paused') {
     content = (
       <StateScreen
@@ -210,7 +262,9 @@ export default function Display() {
         footer={`${rid} · Display temporarily unavailable`}
       />
     );
-  } else if (state.state === 'no_menu' || !state.menu) {
+  } else if (showing && state.board) {
+    content = <MenuBoard name={brand} board={state.board} />;
+  } else if (!showing) {
     content = (
       <StateScreen
         brand={brand}
@@ -240,11 +294,11 @@ export default function Display() {
     >
       {content}
 
-      {offline && state?.menu && (
+      {offline && showing && (
         <Pill tone="warn">Offline · Showing the last saved menu · Reconnecting automatically</Pill>
       )}
       {!offline && toast && <Pill tone="ok">{toast} · Updated automatically</Pill>}
-      {!offline && !toast && showHint && state?.state === 'ready' && (
+      {!offline && !toast && showHint && showing && (
         <Pill tone="neutral">{rid} · Double-click or press F for full screen</Pill>
       )}
     </div>

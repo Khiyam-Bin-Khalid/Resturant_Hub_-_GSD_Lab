@@ -7,7 +7,7 @@ const soft = (promise, fallback) => promise.catch((err) => (console.warn(`[${env
 
 /** GET /api/overview   (API composition: restaurant-service + activity-service + health) */
 export async function getOverview(req, res) {
-  const empty = { restaurants: 0, activeSubscriptions: 0, publishedMenus: 0, onlineDisplays: 0 };
+  const empty = { restaurants: 0, activeSubscriptions: 0, expiredSubscriptions: 0, pendingRequests: 0, publishedMenus: 0, onlineDisplays: 0 };
   const [stats, recent] = await Promise.all([
     soft(callService('restaurant', '/internal/stats'), empty),
     soft(callService('activity', '/internal/activity?limit=6'), { activity: [] }),

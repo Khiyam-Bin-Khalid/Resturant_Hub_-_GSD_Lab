@@ -5,8 +5,13 @@ import {
   deleteRestaurant,
   listRestaurants,
   peekNextRestaurantId,
-  renameRestaurant,
+  removeBackground,
+  setBackground,
+  updateProfile,
 } from '../services/restaurant.service.js';
+import { activateFirstPlan } from '../services/subscription.service.js';
+import { HttpError } from '../utils/httpError.js';
+import { isManager } from '../middleware/auth.middleware.js';
 import { findDraft, findHistory } from '../services/menu.service.js';
 import { countConnectedDisplays } from '../services/display.client.js';
 
@@ -21,9 +26,12 @@ export async function nextId(req, res) {
   res.json({ restaurantId: await peekNextRestaurantId() });
 }
 
-/** POST /api/restaurants */
+/** POST /api/restaurants  { name, durationMonths?, paymentAmount?, paymentStatus? }: with a plan, it starts active */
 export async function create(req, res) {
   const restaurant = await createRestaurant(req.body);
+  if (req.durationMonths) {
+    await activateFirstPlan(restaurant, { durationMonths: req.durationMonths, payment: req.payment, by: req.user.email });
+  }
   res.status(201).json({ restaurant: serializeRestaurant(restaurant) });
 }
 
@@ -43,10 +51,27 @@ export async function detail(req, res) {
   });
 }
 
-/** PATCH /api/restaurants/:rid */
-export async function rename(req, res) {
-  const restaurant = await renameRestaurant(req.restaurant, req.body.name);
+/** PATCH or PUT /api/restaurants/:rid  { name?, nameLocked?, display? } */
+export async function update(req, res) {
+  const { name, nameLocked } = req.profile;
+  if (isManager(req)) {
+    if (nameLocked !== undefined) throw new HttpError(403, 'Only the administrator can lock the restaurant name.');
+    if (name !== undefined && name !== req.restaurant.name && req.restaurant.nameLocked) {
+      throw new HttpError(403, 'The administrator has locked the restaurant name.');
+    }
+  }
+  const restaurant = await updateProfile(req.restaurant, req.profile);
   res.json({ restaurant: serializeRestaurant(restaurant) });
+}
+
+/** PUT /api/restaurants/:rid/background  or  POST /api/upload/background  (multipart "image") */
+export async function uploadBackground(req, res) {
+  res.json({ restaurant: serializeRestaurant(await setBackground(req.restaurant, req.file)) });
+}
+
+/** DELETE /api/restaurants/:rid/background */
+export async function deleteBackground(req, res) {
+  res.json({ restaurant: serializeRestaurant(await removeBackground(req.restaurant)) });
 }
 
 /** DELETE /api/restaurants/:rid */

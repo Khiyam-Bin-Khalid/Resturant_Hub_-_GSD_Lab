@@ -34,6 +34,7 @@ export const env = {
     name: process.env.ADMIN_NAME || 'Central administrator',
   },
   services: {
+    restaurant: process.env.RESTAURANT_SERVICE_URL || 'http://localhost:8002',
     activity: process.env.ACTIVITY_SERVICE_URL || 'http://localhost:8004',
   },
 };

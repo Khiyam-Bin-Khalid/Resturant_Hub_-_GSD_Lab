@@ -1,10 +1,19 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
-export function signToken(admin) {
-  return jwt.sign({ sub: String(admin._id), email: admin.email, name: admin.name }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn,
-  });
+export function signToken(user) {
+  return jwt.sign(
+    {
+      sub: String(user._id),
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      restaurantId: user.restaurantId,
+      tv: user.tokenVersion,
+    },
+    env.jwtSecret,
+    { expiresIn: env.jwtExpiresIn },
+  );
 }
 
 /** `secure` follows the real protocol (Nginx sets X-Forwarded-Proto), so HTTPS deployments get secure cookies. */

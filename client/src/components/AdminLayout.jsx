@@ -15,15 +15,17 @@ import {
   Server,
   Store,
   Sun,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { Logo } from './ui';
 import ErrorBoundary from './ErrorBoundary';
-import { useAuth } from '../lib/auth';
+import NotificationBell from './NotificationBell';
+import { homeFor, isAdmin, useAuth } from '../lib/auth';
 import { useApi } from '../lib/useApi';
 import { useTheme } from '../lib/theme';
 
-const PRIMARY = [
+const ADMIN_NAV = [
   { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
   { to: '/restaurants', label: 'Restaurants', icon: Store },
   { to: '/menus', label: 'Menus', icon: Image },
@@ -36,9 +38,16 @@ const SYSTEM = [
   { to: '/activity', label: 'Activity log', icon: Clock, hint: 'Every change, recorded' },
 ];
 
+const MANAGER_NAV = [
+  { to: '/manager', label: 'Overview', icon: LayoutGrid, end: true },
+  { to: '/manager/menu', label: 'Menu & prices', icon: UtensilsCrossed },
+  { to: '/manager/display', label: 'Profile & display', icon: Monitor },
+  { to: '/manager/subscription', label: 'Subscription', icon: CreditCard },
+];
+
 /** Restaurant detail and upload pages belong to the "Menus" section. */
 function isActive(item, pathname) {
-  if (item.to === '/') return pathname === '/';
+  if (item.end) return pathname === item.to;
   if (item.to === '/menus') return pathname.startsWith('/menus') || /^\/restaurants\/REST/i.test(pathname);
   if (item.to === '/restaurants') return pathname === '/restaurants' || pathname === '/restaurants/new';
   return pathname.startsWith(item.to);
@@ -101,12 +110,12 @@ function SystemMenu({ pathname }) {
   );
 }
 
-function AccountMenu({ admin, onSignOut }) {
+function AccountMenu({ user, onSignOut }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const close = useCallback(() => setOpen(false), []);
   useClickOutside(ref, close);
-  const initials = (admin?.name || 'Admin')
+  const initials = (user?.name || 'Admin')
     .split(' ')
     .map((w) => w[0])
     .slice(0, 2)
@@ -128,8 +137,9 @@ function AccountMenu({ admin, onSignOut }) {
       {open && (
         <div className="animate-rise absolute right-0 top-12 z-50 w-[260px] rounded-2xl border border-line bg-ink-800 p-2 shadow-2xl shadow-shade">
           <div className="px-3 py-3">
-            <p className="text-[14px] font-medium text-cream">{admin?.name || 'Central administrator'}</p>
-            <p className="mt-0.5 truncate text-[12px] text-faint">{admin?.email}</p>
+            <p className="text-[14px] font-medium text-cream">{user?.name}</p>
+            <p className="mt-0.5 truncate text-[12px] text-faint">{user?.email}</p>
+            <p className="mt-1 text-[12px] text-muted">{isAdmin(user) ? 'Super admin' : `Restaurant manager · ${user?.restaurantId}`}</p>
           </div>
           <div className="my-1 h-px bg-line" />
           <button
@@ -189,8 +199,12 @@ function HealthPill() {
   );
 }
 
+/** The workspace frame for both roles: the super admin's sections or the manager's. */
 export default function AdminLayout() {
-  const { admin, logout } = useAuth();
+  const { user, logout } = useAuth();
+  const admin = isAdmin(user);
+  const primary = admin ? ADMIN_NAV : MANAGER_NAV;
+  const system = admin ? SYSTEM : [];
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -204,24 +218,25 @@ export default function AdminLayout() {
     <div className="flex min-h-full flex-col">
       <header className="sticky top-0 z-40 border-b border-line/70 bg-ink-950/85 backdrop-blur-xl">
         <div className="flex h-[68px] w-full items-center gap-6 px-5 lg:px-8 2xl:px-12">
-          <Link to="/" aria-label="Restaurant HUB home" className="mr-4 shrink-0 xl:mr-12">
+          <Link to={homeFor(user)} aria-label="Restaurant HUB home" className="mr-4 shrink-0 xl:mr-12">
             <Logo size={34} />
           </Link>
 
           <nav aria-label="Primary" className="hidden flex-1 items-center justify-center gap-1 xl:flex">
-            {PRIMARY.map((item) => (
+            {primary.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={() => pillClass(isActive(item, pathname))}>
                 <item.icon className="size-4" strokeWidth={1.8} />
                 {item.label}
               </NavLink>
             ))}
-            <SystemMenu pathname={pathname} />
+            {admin && <SystemMenu pathname={pathname} />}
           </nav>
 
           <div className="ml-auto flex items-center gap-3 xl:ml-12">
-            <HealthPill />
+            {admin && <HealthPill />}
+            <NotificationBell />
             <ThemeToggle />
-            <AccountMenu admin={admin} onSignOut={signOut} />
+            <AccountMenu user={user} onSignOut={signOut} />
             <button
               className="grid size-10 place-items-center rounded-xl text-cream ring-1 ring-line xl:hidden"
               onClick={() => setMobileOpen((o) => !o)}
@@ -238,7 +253,7 @@ export default function AdminLayout() {
         {mobileOpen && (
           <nav aria-label="Mobile" className="animate-rise border-b border-line bg-ink-900 px-5 py-4 xl:hidden">
             <div className="mx-auto grid max-w-[1280px] gap-1 sm:grid-cols-2">
-              {[...PRIMARY, ...SYSTEM].map((item) => (
+              {[...primary, ...system].map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}

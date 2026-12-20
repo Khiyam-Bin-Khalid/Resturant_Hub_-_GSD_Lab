@@ -14,7 +14,7 @@ const app = express();
 app.set('trust proxy', env.trustProxy); // Nginx and the gateway sit in front
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(
   morgan(`[${env.serviceName}] :method :url :status :response-time ms`, {

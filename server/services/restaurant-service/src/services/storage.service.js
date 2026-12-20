@@ -23,9 +23,11 @@ const publicUrl = (key) =>
 /**
  * Upload an image buffer to Amazon S3 (the SDK retries once on throttling / 5xx / timeouts).
  * Object key layout: <prefix>/menus/<RESTxxx>/v<version>/menu-<timestamp>.<ext>
+ *                    <prefix>/menus/<RESTxxx>/background/background-<timestamp>.<ext>
+ * (everything stays under menus/, the only part of the bucket displays may read)
  * The timestamp makes every upload a new URL, so browsers and caches never show a stale menu.
  */
-export async function uploadImage(buffer, { restaurantId, version, mimeType }) {
+export async function uploadImage(buffer, { restaurantId, version, mimeType, folder = `v${version}`, name = 'menu' }) {
   let dims = {};
   try {
     dims = imageSize(buffer);
@@ -33,7 +35,7 @@ export async function uploadImage(buffer, { restaurantId, version, mimeType }) {
     /* dimensions are informational only */
   }
   const ext = EXT[mimeType] || dims.type || 'img';
-  const key = `${env.s3.prefix}/menus/${restaurantId}/v${version}/menu-${Date.now()}.${ext}`;
+  const key = `${env.s3.prefix}/menus/${restaurantId}/${folder}/${name}-${Date.now()}.${ext}`;
   try {
     await s3.send(
       new PutObjectCommand({
@@ -42,7 +44,7 @@ export async function uploadImage(buffer, { restaurantId, version, mimeType }) {
         Body: buffer,
         ContentType: mimeType || `image/${ext}`,
         CacheControl: 'public, max-age=31536000, immutable',
-        Metadata: { restaurant: restaurantId, version: String(version) },
+        Metadata: { restaurant: restaurantId, folder },
       }),
     );
   } catch (err) {

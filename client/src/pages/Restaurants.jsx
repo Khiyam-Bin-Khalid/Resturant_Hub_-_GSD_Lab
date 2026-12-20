@@ -8,7 +8,9 @@ import { dateTimeUTC, menuLabel } from '../lib/format';
 const FILTERS = [
   ['', 'All subscriptions'],
   ['active', 'Active subscriptions'],
-  ['paused', 'Paused subscriptions'],
+  ['expired', 'Expired subscriptions'],
+  ['paused', 'Deactivated subscriptions'],
+  ['none', 'No plan yet'],
 ];
 
 function FilterMenu({ value, onChange }) {
@@ -114,7 +116,7 @@ export default function Restaurants() {
                     </td>
                     <td className="px-6 py-7 text-cream">{menuLabel(r)}</td>
                     <td className="px-6 py-7 text-cream">
-                      {r.lastMenuUpdate ? dateTimeUTC(r.lastMenuUpdate, { year: false }) : <span className="text-muted">Not uploaded</span>}
+                      {r.lastMenuUpdate ? dateTimeUTC(r.lastMenuUpdate, { year: false }) : <span className="text-muted">No menu yet</span>}
                     </td>
                     <td className="px-6 py-7">
                       <div className="flex gap-5 text-[14px]">
@@ -143,7 +145,7 @@ export default function Restaurants() {
             </p>
           )}
           <p className="px-6 pb-4 pt-2 text-[12px] text-faint">
-            {data ? `Showing ${list.length} restaurant${list.length === 1 ? '' : 's'}${filter ? ` · ${filter} subscriptions` : ''}` : ''}
+            {data ? `Showing ${list.length} restaurant${list.length === 1 ? '' : 's'}${filter ? ` · ${FILTERS.find(([v]) => v === filter)[1].toLowerCase()}` : ''}` : ''}
           </p>
         </Card>
       )}
@@ -151,8 +153,8 @@ export default function Restaurants() {
       <Card className="mt-6 px-6 py-8">
         <h2 className="text-[19px] font-semibold text-cream">One restaurant. One display URL.</h2>
         <p className="mt-4 max-w-[680px] text-[15px] leading-relaxed text-muted">
-          Every restaurant receives an automatically assigned ID and a dedicated /display/RESTxxx address. Published images
-          are stored in cloud object storage; the database stores their menu records.
+          Every restaurant receives an automatically assigned ID and a dedicated /display/RESTxxx address. Menu
+          and background images are stored in cloud object storage; items, prices and subscriptions in the database.
         </p>
       </Card>
     </>

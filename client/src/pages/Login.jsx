@@ -2,21 +2,15 @@ import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { Banner, Button, Field, Logo, Modal } from '../components/ui';
-import { useAuth } from '../lib/auth';
+import { homeFor, useAuth } from '../lib/auth';
 
-function RecoveryModal({ open, onClose, email }) {
+function RecoveryModal({ open, onClose }) {
   return (
     <Modal open={open} onClose={onClose}>
-      <h2 className="text-[24px] font-semibold text-cream">Recover administrator access</h2>
-      <p className="mt-4 text-[15px] text-muted">Use your administrator email to request access help.</p>
-      <div className="mt-6">
-        <Field label="Email address">
-          <input className="input" defaultValue={email} type="email" />
-        </Field>
-      </div>
+      <h2 className="text-[24px] font-semibold text-cream">Recover access</h2>
+      <p className="mt-4 text-[15px] text-muted">Restaurant managers: ask the administrator to set a new password for your account.</p>
       <p className="mt-4 text-[12px] leading-relaxed text-faint">
-        Administrator credentials are managed in the server environment configuration. Contact your system administrator
-        to reset them; no email is sent from this screen.
+        Administrator credentials are managed in the server environment configuration. No email is sent from this screen.
       </p>
       <Button variant="secondary" full className="mt-6" onClick={onClose}>
         Back to sign in
@@ -25,8 +19,10 @@ function RecoveryModal({ open, onClose, email }) {
   );
 }
 
+const LOGIN_ERRORS = { 401: 'Email or password is incorrect.', 403: 'Account deactivated.', 429: 'Too many attempts.' };
+
 export default function Login() {
-  const { admin, login } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -36,15 +32,16 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState(false);
 
-  if (admin) return <Navigate to={location.state?.from || '/'} replace />;
+  // A page of the other role sends the user on to their own start page (see RequireRole).
+  if (user) return <Navigate to={location.state?.from || homeFor(user)} replace />;
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await login(email, password, remember);
-      navigate(location.state?.from || '/', { replace: true });
+      const signedIn = await login(email, password, remember);
+      navigate(location.state?.from || homeFor(signedIn), { replace: true });
     } catch (err) {
       setError(err);
     } finally {
@@ -77,13 +74,13 @@ export default function Login() {
       {/* Form side */}
       <div className="flex items-center bg-ink-850 px-8 py-12 sm:px-14 lg:px-[88px]">
         <form onSubmit={submit} className="w-full max-w-[544px]" noValidate>
-          <p className="eyebrow text-brand-400">Administrator access</p>
+          <p className="eyebrow text-brand-400">Administrators and restaurant managers</p>
           <h2 className="mt-8 text-[36px] font-semibold tracking-[-0.01em] text-cream">Welcome back.</h2>
-          <p className="mt-3 text-[15px] text-muted">Sign in to manage your restaurant network.</p>
+          <p className="mt-3 text-[15px] text-muted">Sign in to manage your restaurants, menus and displays.</p>
 
           {error && (
-            <Banner tone="danger" title={error.status === 429 ? 'Too many attempts.' : 'Email or password is incorrect.'} className="mt-10">
-              {error.status === 429 ? error.message : 'Check your credentials and try again.'}
+            <Banner tone="danger" title={LOGIN_ERRORS[error.status] || 'Could not sign in.'} className="mt-10">
+              {error.status === 401 ? 'Check your credentials and try again.' : error.message}
             </Banner>
           )}
 
@@ -93,7 +90,7 @@ export default function Login() {
                 className="input"
                 type="email"
                 autoComplete="username"
-                placeholder="Administrator email"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -135,14 +132,14 @@ export default function Login() {
           <div className="mt-8 rounded-xl bg-ink-700 px-5 py-6 ring-1 ring-inset ring-line">
             <p className="text-[14px] font-semibold text-cream">Secure, centralized access</p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
-              Only authorized administrators can manage restaurants, subscriptions and published menus. Sessions use
-              encrypted, http-only cookies.
+              The administrator manages every restaurant and subscription. Each restaurant manager can change only their own
+              restaurant. Sessions use signed, http-only cookies.
             </p>
           </div>
         </form>
       </div>
 
-      <RecoveryModal open={recovery} onClose={() => setRecovery(false)} email={email} />
+      <RecoveryModal open={recovery} onClose={() => setRecovery(false)} />
     </div>
   );
 }

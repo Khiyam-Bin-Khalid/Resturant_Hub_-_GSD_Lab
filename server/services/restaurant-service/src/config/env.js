@@ -27,6 +27,7 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   sessionCookie: 'restauranthub_session',
   internalToken: process.env.INTERNAL_TOKEN,
+  expiryCron: process.env.SUBSCRIPTION_CHECK_CRON || '* * * * *', // every minute
   pollSeconds: Number(process.env.DISPLAY_POLL_SECONDS || 10),
   s3: {
     bucket: process.env.S3_BUCKET,
@@ -39,6 +40,7 @@ export const env = {
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
   },
   services: {
+    auth: process.env.AUTH_SERVICE_URL || 'http://localhost:8001',
     display: process.env.DISPLAY_SERVICE_URL || 'http://localhost:8003',
     activity: process.env.ACTIVITY_SERVICE_URL || 'http://localhost:8004',
   },

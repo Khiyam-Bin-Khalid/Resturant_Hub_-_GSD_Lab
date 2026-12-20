@@ -30,15 +30,16 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 export const api = {
   get: (p, o) => request(p, o),
   post: (p, body) => request(p, { method: 'POST', body }),
+  put: (p, body) => request(p, { method: 'PUT', body }),
   patch: (p, body) => request(p, { method: 'PATCH', body }),
   del: (p) => request(p, { method: 'DELETE' }),
 };
 
 /** Multipart upload with progress (fetch has no upload progress, XHR does). */
-export function uploadMenu(restaurantId, file, onProgress) {
+function uploadImage(method, path, file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `/api/restaurants/${restaurantId}/menus`);
+    xhr.open(method, `/api${path}`);
     xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onload = () => {
@@ -57,3 +58,7 @@ export function uploadMenu(restaurantId, file, onProgress) {
     xhr.send(form);
   });
 }
+
+export const uploadMenu = (restaurantId, file, onProgress) => uploadImage('POST', `/restaurants/${restaurantId}/menus`, file, onProgress);
+export const uploadBackground = (restaurantId, file, onProgress) =>
+  uploadImage('PUT', `/restaurants/${restaurantId}/background`, file, onProgress);
