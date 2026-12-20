@@ -61,6 +61,7 @@ export function serializeBoard(board) {
       description: i.description || '',
       price: i.price,
       available: i.available !== false,
+      imageUrl: i.image?.url || null,
     })),
   };
 }

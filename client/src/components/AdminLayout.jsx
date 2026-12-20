@@ -63,8 +63,8 @@ function useClickOutside(ref, onOutside) {
 
 const pillClass = (active) =>
   [
-    'flex h-9 items-center gap-2 rounded-full px-3.5 text-[14px] font-medium transition-colors whitespace-nowrap',
-    active ? 'bg-brand-500 text-on-brand shadow-[0_8px_20px_-12px_var(--glow)]' : 'text-muted hover:bg-ink-700 hover:text-cream',
+    'flex h-9 items-center gap-2 rounded-lg px-3.5 text-[14px] font-medium transition-colors whitespace-nowrap',
+    active ? 'bg-brand-500 text-on-brand shadow-[0_6px_16px_-12px_var(--glow)]' : 'text-muted hover:bg-ink-700 hover:text-cream',
   ].join(' ');
 
 function SystemMenu({ pathname }) {
@@ -83,7 +83,7 @@ function SystemMenu({ pathname }) {
       {open && (
         <div
           role="menu"
-          className="animate-rise absolute left-1/2 top-12 z-50 w-[280px] -translate-x-1/2 rounded-2xl border border-line bg-ink-800 p-2 shadow-2xl shadow-shade"
+          className="animate-rise absolute left-1/2 top-12 z-50 w-[280px] -translate-x-1/2 rounded-2xl ring ring-line bg-ink-800 p-2 shadow-2xl shadow-shade"
         >
           {SYSTEM.map(({ to, label, icon: Icon, hint }) => (
             <Link
@@ -127,15 +127,15 @@ function AccountMenu({ user, onSignOut }) {
         onClick={() => setOpen((o) => !o)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full p-1 pr-2 ring-1 ring-line transition-colors hover:ring-line-strong"
+        className="flex items-center gap-2 rounded-lg p-1 pr-2 ring ring-line transition-colors hover:ring-line-strong"
       >
-        <span className="grid size-8 place-items-center rounded-full bg-brand-500 font-display text-[13px] font-bold text-on-brand">
+        <span className="grid size-7 place-items-center rounded-md bg-brand-500 font-display text-[12px] font-medium text-on-brand">
           {initials}
         </span>
         <ChevronDown className="size-3.5 text-muted" />
       </button>
       {open && (
-        <div className="animate-rise absolute right-0 top-12 z-50 w-[260px] rounded-2xl border border-line bg-ink-800 p-2 shadow-2xl shadow-shade">
+        <div className="animate-rise absolute right-0 top-12 z-50 w-[260px] rounded-2xl ring ring-line bg-ink-800 p-2 shadow-2xl shadow-shade">
           <div className="px-3 py-3">
             <p className="text-[14px] font-medium text-cream">{user?.name}</p>
             <p className="mt-0.5 truncate text-[12px] text-faint">{user?.email}</p>
@@ -167,7 +167,7 @@ function ThemeToggle() {
       aria-label={label}
       title={label}
       onClick={toggle}
-      className="relative flex h-9 w-[68px] shrink-0 items-center rounded-full bg-ink-800 p-1 ring-1 ring-line transition-colors hover:ring-line-strong"
+      className="relative flex h-9 w-[68px] shrink-0 items-center rounded-full bg-ink-800 p-1 ring ring-line transition-colors hover:ring-line-strong"
     >
       <span
         className={`absolute top-1 grid size-7 place-items-center rounded-full bg-brand-500 text-on-brand shadow-[0_6px_14px_-8px_var(--glow)] transition-transform duration-300 ease-out motion-reduce:transition-none ${
@@ -190,7 +190,7 @@ function HealthPill() {
   const known = data || error;
   return (
     <span
-      className="hidden items-center gap-2 rounded-full bg-ink-800 px-3 py-1.5 text-[12px] font-medium text-muted ring-1 ring-line md:flex"
+      className="hidden items-center gap-2 rounded-lg bg-ink-800 px-3 py-1.5 text-[12px] font-medium text-muted ring ring-line md:flex"
       title={known ? (ok ? 'API and database online' : 'Service problem detected') : 'Checking services'}
     >
       <span className={`size-2 rounded-full ${known ? (ok ? 'bg-ok' : 'bg-bad') : 'bg-faint'}`} />
@@ -238,7 +238,7 @@ export default function AdminLayout() {
             <ThemeToggle />
             <AccountMenu user={user} onSignOut={signOut} />
             <button
-              className="grid size-10 place-items-center rounded-xl text-cream ring-1 ring-line xl:hidden"
+              className="grid size-10 place-items-center rounded-xl text-cream ring ring-line xl:hidden"
               onClick={() => setMobileOpen((o) => !o)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
@@ -248,7 +248,7 @@ export default function AdminLayout() {
           </div>
         </div>
         {/* thin orange-to-gold rule, like the "MENU" bar on the boards */}
-        <div className="h-[2px] bg-gradient-to-r from-brand-500 via-brand-300/50 to-transparent" />
+        <div className="h-px bg-gradient-to-r from-brand-500 via-brand-300/50 to-transparent" />
 
         {mobileOpen && (
           <nav aria-label="Mobile" className="animate-rise border-b border-line bg-ink-900 px-5 py-4 xl:hidden">

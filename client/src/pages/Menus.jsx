@@ -25,16 +25,16 @@ export default function Menus() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {list.map((r) => (
-            <Link key={r.id} to={`/restaurants/${r.restaurantId}`} className="card group flex flex-col p-6 transition-colors hover:border-brand-600">
+            <Link key={r.id} to={`/restaurants/${r.restaurantId}`} className="card group flex flex-col p-6 transition-colors hover:ring-brand-600">
               {r.shownMenu === 'image' || (r.shownMenu && r.background) ? (
                 <img
                   src={r.shownMenu === 'image' ? cld(r.activeMenu.imageUrl, 700) : r.background.url}
                   alt={`${r.name} menu`}
-                  className="aspect-video w-full rounded-lg bg-media object-cover ring-1 ring-line"
+                  className="aspect-video w-full rounded-lg bg-media object-cover ring ring-line"
                   loading="lazy"
                 />
               ) : (
-                <div className="grid aspect-video place-items-center rounded-lg bg-ink-900 text-[14px] text-muted ring-1 ring-line">
+                <div className="grid aspect-video place-items-center rounded-lg bg-ink-900 text-[14px] text-muted ring ring-line">
                   <span className="flex flex-col items-center gap-2">
                     <ImageIcon className="size-5" strokeWidth={1.5} /> {r.shownMenu ? menuLabel(r) : 'No menu yet'}
                   </span>

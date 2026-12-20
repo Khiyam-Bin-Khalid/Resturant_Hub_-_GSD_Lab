@@ -35,7 +35,7 @@ export default function NotificationBell() {
         onClick={() => setOpen((o) => !o)}
         aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-expanded={open}
-        className="relative grid size-10 place-items-center rounded-full text-muted ring-1 ring-line transition-colors hover:text-cream hover:ring-line-strong"
+        className="relative grid size-9 place-items-center rounded-lg text-muted ring ring-line transition-colors hover:text-cream hover:ring-line-strong"
       >
         <Bell className="size-[18px]" strokeWidth={1.8} />
         {unread > 0 && (
@@ -45,7 +45,7 @@ export default function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="animate-rise fixed inset-x-4 top-[76px] z-50 rounded-2xl border border-line bg-ink-800 shadow-2xl shadow-shade sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[400px]">
+        <div className="animate-rise fixed inset-x-4 top-[76px] z-50 rounded-2xl ring ring-line bg-ink-800 shadow-2xl shadow-shade sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[400px]">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <p className="text-[15px] font-semibold text-cream">Notifications</p>
             {unread > 0 && (

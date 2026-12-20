@@ -24,6 +24,7 @@ const publicUrl = (key) =>
  * Upload an image buffer to Amazon S3 (the SDK retries once on throttling / 5xx / timeouts).
  * Object key layout: <prefix>/menus/<RESTxxx>/v<version>/menu-<timestamp>.<ext>
  *                    <prefix>/menus/<RESTxxx>/background/background-<timestamp>.<ext>
+ *                    <prefix>/menus/<RESTxxx>/items/<itemId>-<timestamp>.<ext>
  * (everything stays under menus/, the only part of the bucket displays may read)
  * The timestamp makes every upload a new URL, so browsers and caches never show a stale menu.
  */

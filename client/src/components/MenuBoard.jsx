@@ -14,25 +14,31 @@ const PAGE_MS = 12_000;
 function Item({ item }) {
   const off = !item.available;
   return (
-    <li className="break-inside-avoid pb-[0.75em]">
-      <div className="flex items-baseline gap-[0.5em]">
-        <span className={`min-w-0 font-display font-medium uppercase leading-[1.2] tracking-[0.02em] [overflow-wrap:anywhere] ${off ? 'text-white/45' : 'text-white'}`}>
-          {item.name}
-        </span>
-        <span className="min-w-[1em] flex-1 -translate-y-[0.2em] border-b-2 border-dotted border-white/30" />
-        {off ? (
-          <span className="shrink-0 rounded-[0.25em] bg-white/15 px-[0.5em] py-[0.1em] font-display text-[0.7em] uppercase tracking-[0.06em] text-white/80">
-            Sold out
+    <li className="flex break-inside-avoid items-center gap-[0.75em] pb-[0.75em]">
+      {item.imageUrl && (
+        // Sized in em: the space is reserved before the photo arrives, so the text fit stays right.
+        <img src={item.imageUrl} alt="" className={`size-[3em] shrink-0 rounded-[0.2em] bg-white/10 object-cover ${off ? 'opacity-45 grayscale' : ''}`} />
+      )}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline gap-[0.5em]">
+          <span className={`min-w-0 font-display font-medium uppercase leading-[1.2] tracking-[0.02em] [overflow-wrap:anywhere] ${off ? 'text-white/45' : 'text-white'}`}>
+            {item.name}
           </span>
-        ) : (
-          <span key={item.price} className="animate-fade-in shrink-0 whitespace-nowrap font-display font-semibold tabular-nums text-[#ffb547]">
-            {money(item.price)}
-          </span>
+          <span className="min-w-[1em] flex-1 -translate-y-[0.2em] border-b border-dotted border-white/40" />
+          {off ? (
+            <span className="shrink-0 rounded-[0.25em] bg-white/15 px-[0.5em] py-[0.1em] font-display text-[0.7em] uppercase tracking-[0.06em] text-white/80">
+              Sold out
+            </span>
+          ) : (
+            <span key={item.price} className="animate-fade-in shrink-0 whitespace-nowrap font-display font-semibold tabular-nums text-[#ffc05c]">
+              {money(item.price)}
+            </span>
+          )}
+        </div>
+        {item.description && (
+          <p className={`mt-[0.15em] max-w-[92%] text-[0.62em] leading-[1.4] [overflow-wrap:anywhere] ${off ? 'text-white/35' : 'text-white/75'}`}>{item.description}</p>
         )}
       </div>
-      {item.description && (
-        <p className={`mt-[0.15em] max-w-[92%] text-[0.62em] leading-[1.4] [overflow-wrap:anywhere] ${off ? 'text-white/35' : 'text-white/75'}`}>{item.description}</p>
-      )}
     </li>
   );
 }
@@ -122,7 +128,7 @@ export default function MenuBoard({ name, board }) {
           className="absolute inset-0"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(118deg, transparent 0 140px, rgb(255 255 255 / 0.02) 140px 146px, transparent 146px 260px), linear-gradient(118deg, transparent 60%, rgb(255 90 31 / 0.07) 60% 76%, transparent 76%)',
+              'repeating-linear-gradient(118deg, transparent 0 140px, rgb(255 255 255 / 0.02) 140px 146px, transparent 146px 260px), linear-gradient(118deg, transparent 60%, rgb(251 132 32 / 0.07) 60% 76%, transparent 76%)',
           }}
         />
       )}
@@ -132,9 +138,9 @@ export default function MenuBoard({ name, board }) {
         style={{ fontSize: size ? `${Math.min(size.w, size.h) / (phone ? 22 : 40)}px` : undefined }}
       >
         <header className="shrink-0 text-center">
-          <p className="font-script text-[1.5em] leading-none text-[#ff7a45]">Menu</p>
-          <h1 className="mt-[0.1em] line-clamp-2 pb-[0.05em] text-[2.6em] leading-[1.1] text-white">{name}</h1>
-          <div className="mx-auto mb-[0.9em] mt-[0.5em] h-[0.14em] w-[8em] rounded-full bg-[#ff8a00]" />
+          <p className="font-script text-[1.5em] leading-none text-[#ff9a45]">Menu</p>
+          <h1 className="mt-[0.1em] line-clamp-2 pb-[0.05em] font-display text-[2.5em] font-semibold uppercase leading-[1.1] tracking-[0.01em] text-white">{name}</h1>
+          <div className="mx-auto mb-[0.9em] mt-[0.5em] h-[0.08em] w-[8em] rounded-full bg-[#f99d15]" />
         </header>
 
         <div className={`min-h-0 w-full ${phone ? '' : 'flex-1 overflow-hidden'}`}>
@@ -145,7 +151,7 @@ export default function MenuBoard({ name, board }) {
           >
             {board.categories.map((c) => (
               <section key={c.id} className="pb-[0.8em]">
-                <h2 className="mb-[0.6em] break-inside-avoid break-after-avoid text-[1.2em] font-bold leading-[1.2] text-[#ff9d2e] [overflow-wrap:anywhere]">{c.name}</h2>
+                <h2 className="mb-[0.6em] break-inside-avoid break-after-avoid font-display text-[1.2em] font-medium uppercase leading-[1.2] tracking-[0.03em] text-[#ffb13b] [overflow-wrap:anywhere]">{c.name}</h2>
                 <ul>
                   {c.items.map((i) => (
                     <Item key={i.id} item={i} />
@@ -159,7 +165,7 @@ export default function MenuBoard({ name, board }) {
         {pages > 1 && (
           <div className="mt-[0.8em] flex shrink-0 justify-center gap-[0.5em]" aria-label={`Page ${current + 1} of ${pages}`}>
             {Array.from({ length: pages }, (_, i) => (
-              <span key={i} className={`h-[0.3em] rounded-full transition-all duration-500 ${i === current ? 'w-[1.6em] bg-[#ff8a00]' : 'w-[0.6em] bg-white/30'}`} />
+              <span key={i} className={`h-[0.3em] rounded-full transition-all duration-500 ${i === current ? 'w-[1.6em] bg-[#f99d15]' : 'w-[0.6em] bg-white/30'}`} />
             ))}
           </div>
         )}
@@ -180,7 +186,7 @@ export function BoardPreview({ name, board }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={box} className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#0a0a0a] ring-1 ring-line">
+    <div ref={box} className="relative aspect-video w-full overflow-hidden rounded-lg bg-[#0a0a0a] ring ring-line">
       <div className="absolute left-0 top-0 h-[1080px] w-[1920px] origin-top-left" style={{ transform: `scale(${scale})` }}>
         {board.categories.length ? (
           <MenuBoard name={name} board={board} />

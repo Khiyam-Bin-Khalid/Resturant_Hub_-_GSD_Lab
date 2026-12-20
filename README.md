@@ -162,6 +162,7 @@ All public endpoints go through the gateway on `:8000` (behind Nginx). The paths
 | `GET /api/menu/:rid` | own | restaurant | Categories and items |
 | `POST /api/menu/categories` · `PUT` · `DELETE /api/menu/categories/:id` | own | restaurant | Deleting a category deletes its items |
 | `POST /api/menu/items` · `PUT` · `DELETE /api/menu/items/:id` | own | restaurant | The admin adds `?restaurantId=RESTxxx` |
+| `PUT` · `DELETE /api/menu/items/:id/image` | own | restaurant | Item photo (multipart `image`) |
 | `GET /api/subscriptions/plans` · `PUT /api/subscriptions/plans/:months` | any / admin | restaurant | Plans and prices |
 | `POST /api/subscriptions/request` | manager | restaurant | `{durationMonths}`: ask for a plan |
 | `GET /api/subscriptions` · `GET /api/subscriptions/expired` | admin | restaurant | One row per restaurant |

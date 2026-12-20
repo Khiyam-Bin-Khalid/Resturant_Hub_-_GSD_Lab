@@ -34,7 +34,7 @@ function Steps({ step }) {
 
 function Preview({ src, alt }) {
   return (
-    <div className="overflow-hidden rounded-lg bg-media ring-1 ring-line">
+    <div className="overflow-hidden rounded-lg bg-media ring ring-line">
       <img src={src} alt={alt} className="aspect-video w-full object-contain" />
     </div>
   );
@@ -144,7 +144,7 @@ export default function UploadMenu() {
             <p className="mt-4 text-[14px] text-muted">Published {dateTimeUTC(live.publishedAt)}</p>
             <p className="mt-4 text-[14px] leading-relaxed text-muted">The existing menu stays visible until you publish the replacement.</p>
           </Card>
-          <Card className="border-brand-900 px-6 py-7">
+          <Card className="ring-brand-900 px-6 py-7">
             <p className="eyebrow mb-5 text-brand-300">Replacement · Version {draft.version}</p>
             <Preview src={cld(draft.imageUrl, 1200)} alt="Replacement menu" />
             <p className="mt-6 text-[16px] font-medium text-cream">{draft.originalName}</p>

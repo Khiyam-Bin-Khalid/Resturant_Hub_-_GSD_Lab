@@ -65,7 +65,7 @@ export default function Login() {
         <p className="mt-10 max-w-[380px] text-[17px] leading-relaxed text-muted">
           Manage restaurant menus in the cloud. Publish once. Keep every display in sync.
         </p>
-        <div className="mt-8 max-w-[608px] overflow-hidden rounded-2xl ring-1 ring-line">
+        <div className="mt-8 max-w-[608px] overflow-hidden rounded-2xl ring ring-line">
           <img src="/hero-burger.jpg" alt="Double cheeseburger with fries" className="aspect-[608/350] w-full object-cover" />
         </div>
         <p className="mt-auto pt-10 text-[12px] text-faint">Built for restaurants. Powered by the cloud.</p>
@@ -113,7 +113,7 @@ export default function Login() {
           <div className="mt-8 flex items-center justify-between text-[13px]">
             <label className="flex cursor-pointer items-center gap-2 text-muted">
               <span
-                className={`grid size-3.5 place-items-center rounded-[3px] ring-1 ${remember ? 'bg-brand-500 ring-brand-500' : 'ring-muted'}`}
+                className={`grid size-3.5 place-items-center rounded-[3px] ring ${remember ? 'bg-brand-500 ring-brand-500' : 'ring-muted'}`}
               >
                 {remember && <Check className="size-3 text-on-brand" strokeWidth={3} />}
               </span>
@@ -129,7 +129,7 @@ export default function Login() {
             Sign in to workspace
           </Button>
 
-          <div className="mt-8 rounded-xl bg-ink-700 px-5 py-6 ring-1 ring-inset ring-line">
+          <div className="mt-8 rounded-xl bg-ink-700 px-5 py-6 ring ring-inset ring-line">
             <p className="text-[14px] font-semibold text-cream">Secure, centralized access</p>
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
               The administrator manages every restaurant and subscription. Each restaurant manager can change only their own

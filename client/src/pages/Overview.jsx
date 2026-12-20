@@ -97,12 +97,12 @@ export default function Overview() {
   return (
     <>
       {/* ---------- The board ---------- */}
-      <section className="relative overflow-hidden rounded-3xl border border-line bg-ink-950/90 px-6 pb-8 pt-8 shadow-[0_30px_80px_-40px_var(--hero-shadow)] sm:px-10">
+      <section className="relative overflow-hidden rounded-3xl ring ring-line bg-ink-950/90 px-6 pb-8 pt-8 shadow-[0_30px_80px_-40px_var(--hero-shadow)] sm:px-10">
         <div
           className="pointer-events-none absolute inset-0 opacity-100"
           style={{
             backgroundImage:
-              'repeating-linear-gradient(118deg, transparent 0 90px, var(--band-line-strong) 90px 94px, transparent 94px 170px), linear-gradient(118deg, transparent 55%, rgb(255 90 31 / 0.06) 55% 70%, transparent 70%)',
+              'repeating-linear-gradient(118deg, transparent 0 90px, var(--band-line-strong) 90px 94px, transparent 94px 170px), linear-gradient(118deg, transparent 55%, rgb(251 132 32 / 0.06) 55% 70%, transparent 70%)',
           }}
         />
         <UtensilsCrossed className="pointer-events-none absolute left-[38%] top-10 hidden size-7 text-flame/40 lg:block" />
@@ -112,7 +112,7 @@ export default function Overview() {
           <DishBlob />
           <div className="text-center">
             <p className="font-script text-[52px] leading-none text-flame sm:text-[68px]">Restaurant Hub</p>
-            <h1 className="mt-2 text-[30px] leading-none tracking-[0.14em] text-cream sm:text-[40px]">Central Admin</h1>
+            <h1 className="mt-2 font-display text-[28px] font-medium uppercase leading-none tracking-[0.12em] text-cream sm:text-[36px]">Central Admin</h1>
             <p className="mx-auto mt-5 max-w-[620px] font-display text-[17px] font-light leading-relaxed tracking-[0.02em] text-muted">
               Keep every menu fresh and every screen connected. Managers change a price, and their restaurant’s
               dedicated display updates on its own.

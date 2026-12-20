@@ -240,6 +240,44 @@ describe('menu and live display', () => {
     assert.equal(r.menu.items.length, 2);
   });
 
+  test('item photos: upload, replace, remove, cleaned up with the item', async () => {
+    const keys = () => [...stack.objects.keys()].filter((k) => k.includes('/items/'));
+    const photo = (id) => `/menu/items/${id}/image`;
+    await m1.ok('PUT', photo(burger), imageForm());
+    const [first] = keys();
+    assert.match(first, /^restaurant-hub\/menus\/REST001\/items\//);
+    const url = (await tv1.until((s) => s.board?.categories[0].items.find((i) => i.imageUrl))).board.categories[0].items.find((i) => i.id === burger).imageUrl;
+    assert.equal((await fetch(url)).status, 200);
+    const { menu } = await m1.ok('PUT', `/menu/items/${burger}`, { price: 490 });
+    assert.equal(menu.items.find((i) => i.id === burger).imageUrl, url, 'other edits keep the photo');
+    await m1.ok('PUT', photo(burger), imageForm());
+    assert.equal(keys().length, 1);
+    assert.notEqual(keys()[0], first);
+
+    assert.equal((await m1.call('PUT', photo(burger), imageForm(Buffer.from('not an image, really')))).status, 400);
+    assert.equal((await m1.call('PUT', photo('f'.repeat(24)), imageForm())).status, 404);
+    assert.equal((await m2.call('PUT', photo(burger), imageForm())).status, 404);
+    for (const method of ['PUT', 'DELETE']) {
+      const form = method === 'PUT' ? imageForm() : undefined;
+      assert.equal((await m2.call(method, `${photo(burger)}?restaurantId=REST001`, form)).status, 403);
+      assert.equal((await guest.call(method, photo(burger), method === 'PUT' ? imageForm() : undefined)).status, 401);
+    }
+    assert.equal(keys().length, 1);
+    await m1.ok('DELETE', photo(burger));
+    assert.equal(keys().length, 0);
+
+    const add = async (categoryId) => (await m1.ok('POST', '/menu/items', { categoryId, name: 'With photo', price: 1 })).itemId;
+    const single = await add(cat);
+    await m1.ok('PUT', photo(single), imageForm());
+    await m1.ok('DELETE', `/menu/items/${single}`);
+    assert.equal(keys().length, 0);
+    const temp = (await m1.ok('POST', '/menu/categories', { name: 'Photos' })).menu.categories.at(-1).id;
+    await m1.ok('PUT', photo(await add(temp)), imageForm());
+    assert.equal(keys().length, 1);
+    await m1.ok('DELETE', `/menu/categories/${temp}`);
+    assert.equal(keys().length, 0);
+  });
+
   test('background image: upload, replace, remove', async () => {
     const keys = () => [...stack.objects.keys()].filter((k) => k.includes('/background/'));
     await m1.ok('POST', '/upload/background', imageForm());

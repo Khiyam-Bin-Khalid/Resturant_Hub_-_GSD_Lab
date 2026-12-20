@@ -66,7 +66,7 @@ export default function ManagerHome() {
         <Card className="px-6 py-7">
           <CardTitle>Customer display</CardTitle>
           {r.shownMenu === 'image' ? (
-            <img src={cld(r.activeMenu.imageUrl, 1400)} alt="Published menu" className="aspect-video w-full rounded-lg bg-media object-contain ring-1 ring-line" />
+            <img src={cld(r.activeMenu.imageUrl, 1400)} alt="Published menu" className="aspect-video w-full rounded-lg bg-media object-contain ring ring-line" />
           ) : (
             <BoardPreview name={r.name} board={toBoard(menu, r.display, r.background?.url)} />
           )}

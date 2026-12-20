@@ -55,11 +55,11 @@ export default function Displays() {
                       </span>
                     </div>
                   )}
-                  <span className={`absolute left-3 top-3 rounded-full bg-chip px-2.5 py-1 text-[11px] backdrop-blur ${enabled ? 'text-ok' : 'text-bad'}`}>
+                  <span className={`absolute left-3 top-3 rounded-md bg-chip px-2.5 py-1 text-[11px] backdrop-blur ${enabled ? 'text-ok' : 'text-bad'}`}>
                     {enabled ? 'Active' : 'Disabled'}
                   </span>
                   {r.displayOnline && (
-                    <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-chip px-2.5 py-1 text-[11px] text-ok backdrop-blur">
+                    <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md bg-chip px-2.5 py-1 text-[11px] text-ok backdrop-blur">
                       <span className="size-1.5 animate-pulse rounded-full bg-ok" /> Screen online
                     </span>
                   )}

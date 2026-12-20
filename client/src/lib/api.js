@@ -62,3 +62,4 @@ function uploadImage(method, path, file, onProgress) {
 export const uploadMenu = (restaurantId, file, onProgress) => uploadImage('POST', `/restaurants/${restaurantId}/menus`, file, onProgress);
 export const uploadBackground = (restaurantId, file, onProgress) =>
   uploadImage('PUT', `/restaurants/${restaurantId}/background`, file, onProgress);
+export const uploadItemPhoto = (restaurantId, itemId, file) => uploadImage('PUT', `/menu/items/${itemId}/image?restaurantId=${restaurantId}`, file);

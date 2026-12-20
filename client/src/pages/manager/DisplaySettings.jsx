@@ -101,7 +101,7 @@ function Editor({ initial, menu, admin }) {
           <Card className="px-6 py-7">
             <CardTitle aside={<span className="text-[13px] text-muted">{dirty ? 'Not saved yet' : 'As guests see it'}</span>}>Preview</CardTitle>
             {showsImage ? (
-              <img src={cld(saved.activeMenu.imageUrl, 1400)} alt="Published menu" className="aspect-video w-full rounded-lg bg-media object-contain ring-1 ring-line" />
+              <img src={cld(saved.activeMenu.imageUrl, 1400)} alt="Published menu" className="aspect-video w-full rounded-lg bg-media object-contain ring ring-line" />
             ) : (
               <BoardPreview name={name || saved.name} board={toBoard(menu, display, background)} />
             )}
@@ -130,7 +130,7 @@ function Editor({ initial, menu, admin }) {
           <Card className="px-6 py-7">
             <CardTitle>Background image</CardTitle>
             {background ? (
-              <img src={background} alt="Background" className="aspect-video w-full rounded-lg object-cover ring-1 ring-line" />
+              <img src={background} alt="Background" className="aspect-video w-full rounded-lg object-cover ring ring-line" />
             ) : (
               <p className="rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-[14px] text-muted">
                 No background image. A landscape photo of 1920 × 1080 works best.
@@ -190,7 +190,7 @@ function Editor({ initial, menu, admin }) {
                     role="radio"
                     aria-checked={display.mode === value}
                     onClick={() => set('mode')(value)}
-                    className={`block w-full rounded-xl px-4 py-3 text-left ring-1 ring-inset ${display.mode === value ? 'bg-brand-900 ring-brand-500' : 'bg-ink-700 ring-line hover:ring-line-strong'}`}
+                    className={`block w-full rounded-xl px-4 py-3 text-left ring ring-inset ${display.mode === value ? 'bg-brand-900 ring-brand-500' : 'bg-ink-700 ring-line hover:ring-line-strong'}`}
                   >
                     <span className="block text-[14px] font-medium text-cream">{label}</span>
                     <span className="mt-1 block text-[12px] text-muted">{hint}</span>

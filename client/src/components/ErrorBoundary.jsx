@@ -24,7 +24,7 @@ export default class ErrorBoundary extends Component {
     if (!this.state.error) return this.props.children;
     return (
       <div className={this.props.fullScreen ? 'grid min-h-full place-items-center bg-ink-950 p-6' : 'py-10'}>
-        <div className="max-w-[560px] rounded-2xl border border-line bg-ink-800 p-7">
+        <div className="max-w-[560px] rounded-2xl ring ring-line bg-ink-800 p-7">
           <TriangleAlert className="size-6 text-brand-400" />
           <h2 className="mt-4 text-[22px] font-semibold text-cream">This screen couldn’t be displayed.</h2>
           <p className="mt-3 text-[14px] leading-relaxed text-muted">
@@ -40,7 +40,7 @@ export default class ErrorBoundary extends Component {
             >
               Try again
             </button>
-            <a href="/" className="grid h-11 place-items-center rounded-lg bg-ink-700 px-5 text-[15px] text-cream ring-1 ring-inset ring-line hover:bg-ink-600">
+            <a href="/" className="grid h-11 place-items-center rounded-lg bg-ink-700 px-5 text-[15px] text-cream ring ring-inset ring-line hover:bg-ink-600">
               Go to overview
             </a>
           </div>

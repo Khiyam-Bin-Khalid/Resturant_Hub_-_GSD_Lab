@@ -1,8 +1,10 @@
+import mongoose from 'mongoose';
 import { MenuBoard } from '../models/menuBoard.model.js';
 import { Restaurant } from '../models/restaurant.model.js';
 import { HttpError } from '../utils/httpError.js';
 import { logActivity } from './activity.client.js';
 import { notifyDisplays } from './display.client.js';
+import { deleteImage, uploadImage } from './storage.service.js';
 
 const MAX_CATEGORIES = 30;
 const MAX_ITEMS = 300;
@@ -21,6 +23,10 @@ async function changed(restaurant, board, event, details) {
   await notifyDisplays(restaurant.restaurantId);
   return board;
 }
+
+/** Photos no item uses any more. Best effort: a leftover file is harmless. */
+const dropImages = (items) =>
+  Promise.all(items.filter((i) => i.image?.storageKey).map((i) => deleteImage(i.image.storageKey).catch(() => {})));
 
 const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
@@ -72,21 +78,25 @@ export async function deleteCategory(restaurant, id) {
     AFTER,
   );
   if (!board) throw new HttpError(404, 'Category not found');
-  const removed = current.items.filter((i) => String(i.categoryId) === String(id)).length;
-  return changed(restaurant, board, 'Menu category deleted', `${old.name} · ${removed} item(s) removed`);
+  const removed = current.items.filter((i) => String(i.categoryId) === String(id));
+  await dropImages(removed);
+  return changed(restaurant, board, 'Menu category deleted', `${old.name} · ${removed.length} item(s) removed`);
 }
 
+/** Answers with the new item's ID too, so its photo can be uploaded next. */
 export async function addItem(restaurant, item) {
   const { restaurantId } = restaurant;
   const current = await getBoard(restaurantId);
   findIn(current?.categories, item.categoryId, 'Category');
+  const _id = new mongoose.Types.ObjectId();
   const board = await MenuBoard.findOneAndUpdate(
     { restaurantId, 'categories._id': item.categoryId, [`items.${MAX_ITEMS - 1}`]: { $exists: false } },
-    { $push: { items: item }, $inc: { revision: 1 } },
+    { $push: { items: { ...item, _id } }, $inc: { revision: 1 } },
     AFTER,
   );
   if (!board) throw new HttpError(400, `A menu can have up to ${MAX_ITEMS} items.`);
-  return changed(restaurant, board, 'Menu item added', `${item.name} · ${item.price}`);
+  await changed(restaurant, board, 'Menu item added', `${item.name} · ${item.price}`);
+  return { board, itemId: String(_id) };
 }
 
 export async function updateItem(restaurant, id, fields) {
@@ -118,5 +128,37 @@ export async function deleteItem(restaurant, id) {
     { $pull: { items: { _id: old._id } }, $inc: { revision: 1 } },
     AFTER,
   );
+  await dropImages([old]);
   return changed(restaurant, board, 'Menu item deleted', old.name);
+}
+
+/** Saves the new photo first; the old file is deleted only once the item points to the new one. */
+export async function setItemImage(restaurant, id, file) {
+  const { restaurantId } = restaurant;
+  const old = findIn((await getBoard(restaurantId))?.items, id, 'Menu item');
+  const image = await uploadImage(file.buffer, { restaurantId, folder: 'items', name: String(old._id), mimeType: file.mimetype });
+  const board = await MenuBoard.findOneAndUpdate(
+    { restaurantId, 'items._id': old._id },
+    { $set: { 'items.$.image': { url: image.secure_url, storageKey: image.public_id } }, $inc: { revision: 1 } },
+    AFTER,
+  );
+  if (!board) {
+    await deleteImage(image.public_id).catch(() => {});
+    throw new HttpError(404, 'Menu item not found');
+  }
+  await dropImages([old]);
+  return changed(restaurant, board, old.image?.storageKey ? 'Menu item photo replaced' : 'Menu item photo added', old.name);
+}
+
+export async function removeItemImage(restaurant, id) {
+  const { restaurantId } = restaurant;
+  const old = findIn((await getBoard(restaurantId))?.items, id, 'Menu item');
+  const board = await MenuBoard.findOneAndUpdate(
+    { restaurantId, 'items._id': old._id },
+    { $unset: { 'items.$.image': 1 }, $inc: { revision: 1 } },
+    AFTER,
+  );
+  if (!board) throw new HttpError(404, 'Menu item not found');
+  await dropImages([old]);
+  return changed(restaurant, board, 'Menu item photo removed', old.name);
 }

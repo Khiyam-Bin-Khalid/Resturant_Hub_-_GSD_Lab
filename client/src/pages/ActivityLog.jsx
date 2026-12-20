@@ -26,7 +26,7 @@ export default function ActivityLog() {
         <select
           value={restaurant}
           onChange={(e) => setRestaurant(e.target.value)}
-          className="h-9 rounded-md bg-ink-900 px-3 text-cream ring-1 ring-line focus:outline-none focus:ring-brand-500"
+          className="h-9 rounded-md bg-ink-900 px-3 text-cream ring ring-line focus:outline-none focus:ring-brand-500"
         >
           <option value="">All restaurants</option>
           {rs?.restaurants.map((r) => (

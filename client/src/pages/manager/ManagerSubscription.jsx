@@ -60,7 +60,7 @@ export default function ManagerSubscription() {
         {planData.plans.map((p) => {
           const requested = request?.durationMonths === p.durationMonths;
           return (
-            <Card key={p.durationMonths} className={`flex flex-col px-6 py-7 ${requested ? 'border-brand-500' : ''}`}>
+            <Card key={p.durationMonths} className={`flex flex-col px-6 py-7 ${requested ? 'ring-brand-500' : ''}`}>
               <p className="item-name text-[18px]">{p.name}</p>
               <p className="mt-4 font-display text-[40px] font-bold leading-none text-cream">
                 {p.durationMonths === 12 ? '1' : p.durationMonths} <span className="text-[18px] font-medium uppercase text-muted">{p.durationMonths === 12 ? 'year' : 'months'}</span>

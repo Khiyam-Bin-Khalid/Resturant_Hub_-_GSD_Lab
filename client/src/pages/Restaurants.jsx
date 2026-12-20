@@ -27,12 +27,12 @@ function FilterMenu({ value, onChange }) {
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-12 w-full items-center justify-between rounded-lg bg-ink-700 px-4 text-[15px] font-medium text-cream ring-1 ring-inset ring-line hover:bg-ink-600"
+        className="flex h-12 w-full items-center justify-between rounded-lg bg-ink-700 px-4 text-[15px] font-medium text-cream ring ring-inset ring-line hover:bg-ink-600"
       >
         {label} <ArrowRight className={`size-[18px] transition-transform ${open ? 'rotate-90' : ''}`} />
       </button>
       {open && (
-        <div className="animate-rise absolute right-0 z-20 mt-2 w-[340px] max-w-[90vw] rounded-2xl border border-line bg-ink-800 p-6 shadow-2xl shadow-shade">
+        <div className="animate-rise absolute right-0 z-20 mt-2 w-[340px] max-w-[90vw] rounded-2xl ring ring-line bg-ink-800 p-6 shadow-2xl shadow-shade">
           <p className="mb-4 text-[18px] font-semibold text-cream">Filter restaurants</p>
           <div className="space-y-4">
             {FILTERS.map(([v, l]) => (
@@ -42,7 +42,7 @@ function FilterMenu({ value, onChange }) {
                   onChange(v);
                   setOpen(false);
                 }}
-                className={`flex h-11 w-full items-center justify-between rounded-lg px-4 text-[15px] ring-1 ring-inset ${
+                className={`flex h-11 w-full items-center justify-between rounded-lg px-4 text-[15px] ring ring-inset ${
                   v === value ? 'bg-brand-500 text-on-brand ring-brand-500' : 'bg-ink-700 text-cream ring-line hover:bg-ink-600'
                 }`}
               >

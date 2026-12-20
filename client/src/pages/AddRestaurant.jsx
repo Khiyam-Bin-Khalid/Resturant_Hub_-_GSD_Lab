@@ -79,7 +79,7 @@ export default function AddRestaurant() {
               </Field>
             </div>
 
-            <div className="mt-6 rounded-xl bg-ink-700/60 px-4 py-5 ring-1 ring-inset ring-line">
+            <div className="mt-6 rounded-xl bg-ink-700/60 px-4 py-5 ring ring-inset ring-line">
               <Toggle
                 label="Activate a subscription now"
                 hint="Leave this off when the manager should choose a plan and request it."

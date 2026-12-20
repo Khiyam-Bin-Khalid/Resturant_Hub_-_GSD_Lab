@@ -24,6 +24,7 @@ function publicBoard(board, { soldOut, showDescriptions }) {
             ...(showDescriptions && i.description ? { description: i.description } : {}),
             price: i.price,
             available: i.available !== false,
+            ...(i.image?.url ? { imageUrl: i.image.url } : {}),
           })),
       }))
       .filter((c) => c.items.length),

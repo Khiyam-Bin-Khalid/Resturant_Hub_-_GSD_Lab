@@ -23,7 +23,7 @@ import { CURRENCY, dateUTC, durationLabel, money, relative, timeLeft } from '../
 function Requests({ rows, onApprove, onReject, busy }) {
   if (!rows.length) return null;
   return (
-    <Card className="mt-6 border-brand-500/50 px-6 py-7">
+    <Card className="mt-6 ring-brand-500/50 px-6 py-7">
       <CardTitle kicker="Waiting for you">Plan requests</CardTitle>
       <ul className="divide-y divide-line/60">
         {rows.map((row) => (
@@ -72,7 +72,7 @@ function PlanEditor({ plan, onSaved }) {
     }
   };
   return (
-    <form onSubmit={submit} className="rounded-xl bg-ink-700/60 p-5 ring-1 ring-inset ring-line">
+    <form onSubmit={submit} className="rounded-xl bg-ink-700/60 p-5 ring ring-inset ring-line">
       <p className="eyebrow mb-4 text-brand-300">{durationLabel(plan.durationMonths)}</p>
       <div className="space-y-4">
         <Field label="Plan name"><input className="input" value={name} maxLength={40} required onChange={(e) => setName(e.target.value)} /></Field>

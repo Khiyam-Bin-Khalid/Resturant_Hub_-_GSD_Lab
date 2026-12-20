@@ -10,6 +10,7 @@ const itemSchema = new Schema({
   price: { type: Number, required: true, min: 0 },
   categoryId: { type: Schema.Types.ObjectId, required: true },
   available: { type: Boolean, default: true },
+  image: { url: String, storageKey: String }, // optional photo
 });
 
 /**

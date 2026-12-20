@@ -45,7 +45,7 @@ export function PlanPicker({ plans, value, onChange }) {
             role="radio"
             aria-checked={on}
             onClick={() => onChange(p.durationMonths)}
-            className={`rounded-xl px-4 py-3 text-left ring-1 ring-inset transition-colors ${on ? 'bg-brand-900 ring-brand-500' : 'bg-ink-700 ring-line hover:ring-line-strong'}`}
+            className={`rounded-xl px-4 py-3 text-left ring ring-inset transition-colors ${on ? 'bg-brand-900 ring-brand-500' : 'bg-ink-700 ring-line hover:ring-line-strong'}`}
           >
             <span className="item-name block">{p.name}</span>
             <span className="mt-1 block text-[13px] text-muted">{durationLabel(p.durationMonths)}</span>
@@ -103,7 +103,7 @@ export function ActivateModal({ row, approve = false, onClose, onDone }) {
         {(error || loadError) && <Banner tone="danger" className="mt-5">{(error || loadError).message}</Banner>}
         <div className="mt-6 space-y-6">
           {approve ? (
-            <div className="rounded-xl bg-brand-900 px-4 py-3 ring-1 ring-inset ring-brand-500">
+            <div className="rounded-xl bg-brand-900 px-4 py-3 ring ring-inset ring-brand-500">
               <p className="item-name">{request.requestedPlan}</p>
               <p className="mt-1 text-[13px] text-muted">{durationLabel(request.durationMonths)} · requested {dateUTC(request.requestedAt)}</p>
             </div>

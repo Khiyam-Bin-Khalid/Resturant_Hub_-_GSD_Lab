@@ -42,7 +42,7 @@ export default function CloudResources() {
     <>
       <PageHeader kicker="System" title="Cloud resources" subtitle="A clear view of the services behind every published menu." />
 
-      <Card className="mb-6 border-brand-900 bg-warn-bg px-4 py-4 text-[14px] text-warn">
+      <Card className="mb-6 ring-brand-900 bg-warn-bg px-4 py-4 text-[14px] text-warn">
         {data.provider} deployment · Values below are read live from the running server, database and storage account.
       </Card>
 

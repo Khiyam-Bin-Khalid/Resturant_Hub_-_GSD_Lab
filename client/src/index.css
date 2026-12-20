@@ -3,15 +3,24 @@
 /*
  * Restaurant HUB · menu-board palette
  * Taken from the reference menu boards: deep neutral black, charcoal panels,
- * vivid orange for actions, golden amber for highlights and prices, crisp white text.
- * Type, as on the boards: Oswald condensed uppercase for headings and labels,
+ * golden orange for actions, golden amber for highlights and prices, crisp white text.
+ * Thin look: hairline borders (half a pixel) and small corner radii, both set once below.
+ * Type: Inter for headings and running text, Oswald condensed uppercase for labels and the boards,
  * Kaushan Script for the occasional hand-lettered accent ("Food Menu", "Special"),
- * Inter for running text. Dotted leaders join a label to its value, like item … price.
+ * Dotted leaders join a label to its value, like item … price.
  */
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Oswald', 'Inter Variable', ui-sans-serif, sans-serif;
   --font-script: 'Kaushan Script', cursive;
+
+  --default-border-width: 0.5px;
+  --default-ring-width: 0.5px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
 
   --color-ink-950: #0a0a0a; /* page */
   --color-ink-900: #0f0f0f; /* sidebar, inputs */
@@ -26,14 +35,14 @@
   --color-muted: #b3b3b3; /* secondary text */
   --color-faint: #7a7a7a; /* tertiary text */
 
-  --color-brand-200: #ffd88a; /* light gold */
-  --color-brand-300: #ffb547; /* golden amber: links, eyebrows, prices */
-  --color-brand-400: #ff9d2e; /* hover */
-  --color-brand-500: #ff8a00; /* menu-board orange: primary actions */
-  --color-brand-600: #e67700; /* pressed */
-  --color-brand-900: #2b1a05; /* tinted surfaces */
-  --color-flame: #ff5a1f; /* red-orange of the board titles ("Food Menu", "SPECIALS") */
-  --color-flame-soft: #ff7a45;
+  --color-brand-200: #ffdc97; /* light gold */
+  --color-brand-300: #ffc05c; /* golden amber: links, eyebrows, prices */
+  --color-brand-400: #ffb13b; /* hover */
+  --color-brand-500: #f99d15; /* golden orange: primary actions */
+  --color-brand-600: #e08a08; /* pressed */
+  --color-brand-900: #2a1c06; /* tinted surfaces */
+  --color-flame: #fb8420; /* deeper golden orange: section titles */
+  --color-flame-soft: #ff9a45;
 
   --color-ok: #5fd38a;
   --color-ok-bg: #0e2116;
@@ -73,11 +82,11 @@
   --color-muted: #57524b;
   --color-faint: #8a847b;
 
-  --color-brand-200: #8f4500;
-  --color-brand-300: #b35900;
+  --color-brand-200: #7d4800;
+  --color-brand-300: #9c5c00;
   --color-brand-900: #fff3e2;
-  --color-flame: #e8460c;
-  --color-flame-soft: #ff6a2e;
+  --color-flame: #c25e00;
+  --color-flame-soft: #d97706;
 
   --color-ok: #1f8a4c;
   --color-ok-bg: #e6f6ec;
@@ -96,11 +105,11 @@
   --color-scrim: rgb(241 238 233 / 0.3);
   --color-chip: rgb(255 255 255 / 0.9);
 
-  --glow: rgb(255 138 0 / 0.6);
+  --glow: rgb(249 157 21 / 0.6);
   --card-highlight: rgb(0 0 0 / 0.04);
   --band-line: rgb(0 0 0 / 0.025);
   --band-line-strong: rgb(0 0 0 / 0.03);
-  --band-flame: rgb(255 90 31 / 0.035);
+  --band-flame: rgb(251 132 32 / 0.035);
   --hero-shadow: rgb(0 0 0 / 0.18);
   --photo-shadow: rgb(0 0 0 / 0.35);
 }
@@ -108,11 +117,11 @@
 /* non-color variables the components use in arbitrary values (dark defaults) */
 :root {
   color-scheme: dark;
-  --glow: rgb(255 138 0 / 0.9);
+  --glow: rgb(249 157 21 / 0.9);
   --card-highlight: rgb(255 255 255 / 0.04);
   --band-line: rgb(255 255 255 / 0.018);
   --band-line-strong: rgb(255 255 255 / 0.025);
-  --band-flame: rgb(255 90 31 / 0.025);
+  --band-flame: rgb(251 132 32 / 0.025);
   --hero-shadow: rgb(0 0 0 / 0.9);
   --photo-shadow: rgb(0 0 0 / 0.8);
 }
@@ -134,13 +143,7 @@
   }
   h1,
   h2 {
-    @apply font-display uppercase;
-  }
-  h1 {
-    @apply font-bold tracking-[0.01em];
-  }
-  h2 {
-    @apply font-semibold tracking-[0.03em];
+    @apply font-semibold tracking-[-0.01em];
   }
   ::selection {
     @apply bg-brand-500 text-on-brand;
@@ -152,15 +155,15 @@
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line bg-gradient-to-b from-ink-800 to-ink-850 shadow-[inset_0_1px_0_var(--card-highlight)];
+    @apply rounded-2xl ring ring-line bg-gradient-to-b from-ink-800 to-ink-850 shadow-[inset_0_1px_0_var(--card-highlight)];
   }
   /* Small uppercase label, Oswald, as used for column headings on the boards */
   .eyebrow {
-    @apply font-display text-[12px] font-medium uppercase tracking-[0.12em];
+    @apply font-display text-[12px] font-normal uppercase tracking-[0.12em];
   }
   /* Solid orange label bar, like "SHAWARMA" / "Main Course" */
   .label-bar {
-    @apply inline-flex items-center rounded-md bg-brand-500 px-2.5 py-1 font-display text-[12px] font-semibold uppercase tracking-[0.1em] text-on-brand;
+    @apply inline-flex items-center rounded-md bg-brand-500 px-2.5 py-1 font-display text-[12px] font-medium uppercase tracking-[0.1em] text-on-brand;
   }
   /* Item … value with a dotted leader between them */
   .leader {
@@ -171,22 +174,22 @@
     order: 1;
     flex: 1 1 auto;
     min-width: 1.5rem;
-    border-bottom: 1px solid var(--color-line-strong);
+    border-bottom: 0.5px solid var(--color-line-strong);
     transform: translateY(-0.35em);
   }
   /* Dotted divider under the board title */
   .dotted-rule {
-    @apply h-0 border-t-2 border-dotted border-cream/40;
+    @apply h-0 border-t border-dotted border-cream/40;
   }
-  /* Board item name: condensed uppercase, like "LOREM IPSUM ------ $30" */
+  /* Board item name: name of a dish or a setting */
   .item-name {
-    @apply font-display text-[15px] font-medium uppercase tracking-[0.03em] text-cream;
+    @apply text-[15px] font-medium text-cream;
   }
   .leader > :last-child {
     order: 2;
   }
   .input {
-    @apply h-12 w-full rounded-xl border border-line-strong bg-ink-900 px-4 text-[15px] text-cream placeholder:text-faint transition-colors focus:border-brand-500 focus:outline-none read-only:text-muted;
+    @apply h-11 w-full rounded-xl ring ring-inset ring-line-strong bg-ink-900 px-3.5 text-[14px] text-cream placeholder:text-faint transition-shadow focus:ring-1 focus:ring-brand-500 focus:outline-none read-only:text-muted;
   }
 }
 

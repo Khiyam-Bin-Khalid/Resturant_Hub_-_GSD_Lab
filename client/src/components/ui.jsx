@@ -8,7 +8,7 @@ import { SUB_LABEL } from '../lib/format';
 export function LogoMark({ size = 48 }) {
   return (
     <span
-      className="inline-grid shrink-0 place-items-center rounded-[10px] bg-ink-950 ring-1 ring-brand-500/60"
+      className="inline-grid shrink-0 place-items-center rounded-[10px] bg-ink-950 ring ring-brand-500/60"
       style={{ width: size, height: size }}
     >
       <svg viewBox="0 0 48 48" width={size * 0.7} height={size * 0.7} aria-hidden="true">
@@ -39,16 +39,16 @@ export function Logo({ size = 36, className = '' }) {
 /* ---------- Buttons ---------- */
 const VARIANTS = {
   primary:
-    'bg-brand-500 text-on-brand shadow-[0_10px_28px_-14px_var(--glow)] hover:bg-brand-400 hover:-translate-y-px active:translate-y-0 active:bg-brand-600',
-  secondary: 'bg-ink-700/80 text-cream hover:bg-ink-600 ring-1 ring-inset ring-line hover:ring-line-strong',
-  danger: 'bg-bad-bg text-bad hover:bg-bad-hover ring-1 ring-inset ring-bad-ring',
+    'bg-brand-500 text-on-brand shadow-[0_6px_18px_-14px_var(--glow)] hover:bg-brand-400 hover:-translate-y-px active:translate-y-0 active:bg-brand-600',
+  secondary: 'bg-ink-700/80 text-cream hover:bg-ink-600 ring ring-inset ring-line hover:ring-line-strong',
+  danger: 'bg-bad-bg text-bad hover:bg-bad-hover ring ring-inset ring-bad-ring',
   ghost: 'text-brand-300 hover:text-brand-200',
-  soft: 'bg-brand-500/10 text-brand-300 ring-1 ring-inset ring-brand-500/40 hover:bg-brand-500 hover:text-on-brand hover:ring-brand-500',
+  soft: 'bg-brand-500/10 text-brand-300 ring ring-inset ring-brand-500/40 hover:bg-brand-500 hover:text-on-brand hover:ring-brand-500',
 };
 
 function buttonClass(variant, className, full) {
   return [
-    'group inline-flex h-11 items-center justify-between gap-6 rounded-xl px-4 text-[15px] font-semibold transition-all duration-150',
+    'group inline-flex h-10 items-center justify-between gap-4 rounded-xl px-4 text-[14px] font-medium transition-all duration-150',
     'disabled:cursor-not-allowed disabled:opacity-50',
     full ? 'w-full' : '',
     VARIANTS[variant],
@@ -108,8 +108,8 @@ export function PageHeader({ crumbs, kicker, title, subtitle, action }) {
     <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
       <div className="min-w-0">
         {crumbs && <p className="eyebrow mb-3 text-faint">{crumbs}</p>}
-        {kicker && <p className="font-script text-[28px] leading-none text-flame sm:text-[32px]">{kicker}</p>}
-        <h1 className={`${kicker ? 'mt-1.5' : ''} text-[34px] leading-[1.05] tracking-[0.05em] text-cream sm:text-[42px]`}>{title}</h1>
+        {kicker && <p className="font-script text-[22px] leading-none text-flame sm:text-[25px]">{kicker}</p>}
+        <h1 className={`${kicker ? 'mt-1.5' : ''} text-[28px] leading-[1.15] text-cream sm:text-[32px]`}>{title}</h1>
         {subtitle && <div className="mt-3 text-[15px] text-muted">{subtitle}</div>}
       </div>
       {action}
@@ -121,9 +121,9 @@ export function PageHeader({ crumbs, kicker, title, subtitle, action }) {
 export function BoardHeading({ light, children, className = '', size = 'md' }) {
   const big = size === 'lg';
   return (
-    <h2 className={`font-display uppercase leading-[1.02] text-flame ${className}`}>
-      {light && <span className={`block font-light tracking-[0.02em] ${big ? 'text-[26px]' : 'text-[17px]'}`}>{light}</span>}
-      <span className={`block font-bold tracking-[0.03em] ${big ? 'text-[30px]' : 'text-[21px]'}`}>{children}</span>
+    <h2 className={`leading-[1.2] text-flame ${className}`}>
+      {light && <span className={`block font-normal ${big ? 'text-[18px]' : 'text-[13px]'}`}>{light}</span>}
+      <span className={`block font-semibold ${big ? 'text-[26px]' : 'text-[18px]'}`}>{children}</span>
     </h2>
   );
 }
@@ -148,15 +148,15 @@ export function CardTitle({ children, kicker, aside, className = '' }) {
 
 export function Stat({ label, value, hint, icon: Icon }) {
   return (
-    <Card className="group flex items-center gap-5 px-5 py-5 transition-colors hover:border-brand-500/40">
+    <Card className="group flex items-center gap-5 px-5 py-5 transition-colors hover:ring-brand-500/40">
       {Icon && (
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-900 text-brand-400 ring-1 ring-inset ring-brand-500/20">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-900 text-brand-400 ring ring-inset ring-brand-500/20">
           <Icon className="size-[22px]" />
         </span>
       )}
       <div className="min-w-0">
         <p className="eyebrow truncate text-muted">{label}</p>
-        <p className="mt-1.5 font-display text-[34px] font-semibold leading-none text-brand-300 tabular-nums">{value}</p>
+        <p className="mt-1.5 font-display text-[30px] font-medium leading-none text-brand-300 tabular-nums">{value}</p>
         {hint && <p className="mt-2 truncate text-[12px] text-faint">{hint}</p>}
       </div>
     </Card>
@@ -192,7 +192,7 @@ const BANNER = {
 
 export function Banner({ tone = 'info', title, children, onClose, className = '' }) {
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={`animate-rise flex items-start gap-3 rounded-xl px-5 py-4 ring-1 ring-inset ${BANNER[tone]} ${className}`}>
+    <div role={tone === 'danger' ? 'alert' : 'status'} className={`animate-rise flex items-start gap-3 rounded-xl px-5 py-4 ring ring-inset ${BANNER[tone]} ${className}`}>
       {tone === 'success' && <Check className="mt-0.5 size-4 shrink-0" />}
       <div className="min-w-0 flex-1 text-[14px] leading-relaxed">
         {title && <p className="font-semibold">{title}</p>}
@@ -227,7 +227,7 @@ const PILL = {
   bad: 'bg-bad-bg text-bad',
 };
 export function Pill({ tone = 'neutral', children }) {
-  return <span className={`inline-flex h-7 items-center rounded-full px-3 text-[12px] font-medium ${PILL[tone]}`}>{children}</span>;
+  return <span className={`inline-flex h-6 items-center rounded-md px-2.5 text-[12px] font-medium ${PILL[tone]}`}>{children}</span>;
 }
 
 const SUB_TONE = { active: 'ok', paused: 'gold', expired: 'bad' };
@@ -246,7 +246,7 @@ export function Toggle({ checked, onChange, label, hint, disabled }) {
       <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden="true"
-        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-ink-600 ring-1 ring-inset ring-line-strong transition-colors after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-cream after:transition-transform peer-checked:bg-brand-500 peer-checked:ring-brand-500 peer-checked:after:translate-x-5 peer-checked:after:bg-on-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-400"
+        className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-ink-600 ring ring-inset ring-line-strong transition-colors after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-cream after:transition-transform peer-checked:bg-brand-500 peer-checked:ring-brand-500 peer-checked:after:translate-x-5 peer-checked:after:bg-on-brand peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-400"
       />
     </label>
   );
@@ -297,7 +297,7 @@ export function Modal({ open, onClose, children, width = 'max-w-[560px]' }) {
       <div
         role="dialog"
         aria-modal="true"
-        className={`animate-rise max-h-[92vh] w-full overflow-y-auto ${width} rounded-3xl border border-line bg-ink-800 p-7 shadow-2xl shadow-shade`}
+        className={`animate-rise max-h-[92vh] w-full overflow-y-auto ${width} rounded-3xl ring ring-line bg-ink-800 p-7 shadow-2xl shadow-shade`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {children}

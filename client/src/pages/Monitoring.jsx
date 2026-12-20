@@ -64,7 +64,7 @@ function LineChart({ samples, field, label }) {
               style={{ left: `${(hover / (n - 1)) * 100}%`, top: `${(y(h[field]) / H) * 100}%` }}
             />
             <div
-              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-ink-950 px-2.5 py-1.5 text-[12px] text-cream ring-1 ring-line"
+              className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-ink-950 px-2.5 py-1.5 text-[12px] text-cream ring ring-line"
               style={{ left: `${Math.min(88, Math.max(12, (hover / (n - 1)) * 100))}%` }}
             >
               <span className="text-muted">{timeUTC(h.at)} UTC</span> · <span className="font-semibold tabular-nums">{h[field]}%</span>

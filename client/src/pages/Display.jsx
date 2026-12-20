@@ -313,7 +313,7 @@ function Pill({ tone, children }) {
   };
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-[3vh] flex justify-center px-4">
-      <p className={`animate-rise rounded-full px-6 py-3 text-[clamp(12px,0.85vw,18px)] ring-1 backdrop-blur ${tones[tone]}`}>
+      <p className={`animate-rise rounded-full px-6 py-3 text-[clamp(12px,0.85vw,18px)] ring backdrop-blur ${tones[tone]}`}>
         {children}
       </p>
     </div>

@@ -27,7 +27,7 @@ import { SUB_LABEL, bytes, cld, dateTimeUTC, dateUTC, durationLabel, plural, tim
 
 export function MenuImage({ menu, className = '' }) {
   return (
-    <div className={`overflow-hidden rounded-lg bg-media ring-1 ring-line ${className}`}>
+    <div className={`overflow-hidden rounded-lg bg-media ring ring-line ${className}`}>
       <img
         src={cld(menu.imageUrl, 1400)}
         alt={`Menu version ${menu.version}`}
@@ -358,7 +358,7 @@ export default function RestaurantDetail() {
             <div className="divide-y divide-line/60">
               {history.map((m) => (
                 <div key={m.id} className="flex items-center gap-4 py-3">
-                  <img src={cld(m.imageUrl, 240)} alt="" className="aspect-video w-24 rounded-md bg-media object-contain ring-1 ring-line" />
+                  <img src={cld(m.imageUrl, 240)} alt="" className="aspect-video w-24 rounded-md bg-media object-contain ring ring-line" />
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-medium text-cream">
                       Version {m.version} <span className="font-normal text-muted">· {m.originalName}</span>
@@ -392,13 +392,13 @@ export default function RestaurantDetail() {
             </div>
             <button
               onClick={() => setModal('rename')}
-              className="flex h-11 w-full items-center gap-3 rounded-lg px-4 text-[14px] text-muted ring-1 ring-inset ring-line hover:bg-ink-700 hover:text-cream"
+              className="flex h-11 w-full items-center gap-3 rounded-lg px-4 text-[14px] text-muted ring ring-inset ring-line hover:bg-ink-700 hover:text-cream"
             >
               <Pencil className="size-4" /> Rename restaurant
             </button>
             <button
               onClick={() => setModal('delete')}
-              className="flex h-11 w-full items-center gap-3 rounded-lg px-4 text-[14px] text-bad/80 ring-1 ring-inset ring-line hover:bg-bad-bg hover:text-bad"
+              className="flex h-11 w-full items-center gap-3 rounded-lg px-4 text-[14px] text-bad/80 ring ring-inset ring-line hover:bg-bad-bg hover:text-bad"
             >
               <Trash2 className="size-4" /> Delete restaurant
             </button>

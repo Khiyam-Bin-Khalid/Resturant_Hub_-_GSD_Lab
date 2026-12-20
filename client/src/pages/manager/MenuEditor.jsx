@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ImagePlus, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Banner, Button, Card, ConfirmModal, ErrorState, Field, LinkButton, Modal, PageHeader, Spinner, Toggle } from '../../components/ui';
-import { api } from '../../lib/api';
+import { api, uploadItemPhoto } from '../../lib/api';
 import { CURRENCY, money, plural } from '../../lib/format';
+import { IMAGE_MAX_BYTES, IMAGE_TYPES, shrinkImage } from '../../lib/image';
 import { useApi } from '../../lib/useApi';
 import { useRestaurantId } from '../../lib/useRestaurantId';
 
@@ -30,7 +31,7 @@ function PriceCell({ item, onSave }) {
           setValue(String(item.price));
         }}
         aria-label={`Change price of ${item.name}, now ${money(item.price)}`}
-        className="group inline-flex items-center gap-2 rounded-lg px-3 py-1.5 font-display text-[16px] font-medium tabular-nums text-brand-300 ring-1 ring-inset ring-transparent transition-colors hover:bg-ink-700 hover:ring-line"
+        className="group inline-flex items-center gap-2 -ml-2 rounded-lg px-2 py-1 text-[16px] font-semibold tabular-nums text-brand-300 ring ring-inset ring-transparent transition-colors hover:bg-ink-700 hover:ring-line"
       >
         {money(item.price)}
         <Pencil className="size-3.5 text-faint group-hover:text-brand-300" />
@@ -38,7 +39,7 @@ function PriceCell({ item, onSave }) {
     );
   return (
     <input
-      className="input h-10 w-[130px] px-3 text-right tabular-nums"
+      className="input h-9 w-[130px] tabular-nums"
       type="number"
       min="0"
       step="any"
@@ -60,7 +61,65 @@ function PriceCell({ item, onSave }) {
   );
 }
 
-function ItemModal({ item, categories, onClose, onSubmit }) {
+/** Photo of a dish: `url` is what is shown now, `onPick` gets a checked file, `onRemove` clears it. */
+function PhotoPicker({ url, onPick, onRemove }) {
+  const input = useRef(null);
+  const [problem, setProblem] = useState(null);
+  const choose = (file) => {
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) return setProblem('Choose a PNG, JPG or WebP image.');
+    if (file.size > IMAGE_MAX_BYTES) return setProblem('The image must be 10 MB or smaller.');
+    setProblem(null);
+    onPick(file);
+  };
+  return (
+    <div>
+      <p className="mb-2.5 text-[14px] text-cream">Photo (optional)</p>
+      <div
+        className="flex items-center gap-4"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          choose(e.dataTransfer.files?.[0]);
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => input.current.click()}
+          aria-label={url ? 'Replace photo' : 'Add photo'}
+          className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg bg-ink-900 text-faint ring ring-inset ring-line-strong transition-colors hover:text-brand-300 hover:ring-brand-500"
+        >
+          {url ? <img src={url} alt="" className="size-full object-cover" /> : <ImagePlus className="size-6" strokeWidth={1.5} />}
+        </button>
+        <div className="text-[13px]">
+          <p className="flex gap-4">
+            <button type="button" className="font-medium text-brand-300 hover:text-brand-200" onClick={() => input.current.click()}>
+              {url ? 'Replace' : 'Choose photo'}
+            </button>
+            {url && <button type="button" className="text-muted hover:text-bad" onClick={onRemove}>Remove photo</button>}
+          </p>
+          <p className="mt-1.5 text-[12px] text-faint">PNG, JPG or WebP, up to 10 MB. Guests see it as a square.</p>
+          {problem && <p role="alert" className="mt-1.5 text-[12px] text-bad">{problem}</p>}
+        </div>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept={IMAGE_TYPES.join(',')}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Item photo file"
+        onChange={(e) => {
+          choose(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}
+
+/** onSave(id, fields) answers with the item's ID; onPhoto(id, file or null) sets or removes the photo. */
+function ItemModal({ item, categories, onClose, onSave, onPhoto }) {
   const [form, setForm] = useState({
     name: item.name || '',
     description: item.description || '',
@@ -68,28 +127,40 @@ function ItemModal({ item, categories, onClose, onSubmit }) {
     categoryId: item.categoryId,
     available: item.available !== false,
   });
+  const [id, setId] = useState(item.id);
+  const [photo, setPhoto] = useState(undefined); // undefined: unchanged, null: remove, { file, url }: new
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  useEffect(() => () => photo?.url && URL.revokeObjectURL(photo.url), [photo]);
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    let saved = false;
     try {
-      await onSubmit({ ...form, price: form.price === '' ? null : Number(form.price) });
+      const savedId = await onSave(id, { ...form, price: form.price === '' ? null : Number(form.price) });
+      saved = true;
+      setId(savedId); // if the photo fails, trying again must not add the item twice
+      if (photo !== undefined) await onPhoto(savedId, photo?.file || null);
       onClose();
     } catch (err) {
-      setError(err);
+      setError(saved ? `The item is saved, but its photo is not. ${err.message}` : err.message);
       setBusy(false);
     }
   };
   return (
     <Modal open onClose={onClose}>
       <form onSubmit={submit}>
-        <h2 className="text-[24px] font-semibold text-cream">{item.id ? 'Edit item' : 'Add item'}</h2>
-        {error && <Banner tone="danger" className="mt-5">{error.message}</Banner>}
+        <h2 className="text-[20px] text-cream">{item.id ? 'Edit item' : 'Add item'}</h2>
+        {error && <Banner tone="danger" className="mt-5">{error}</Banner>}
         <div className="mt-6 space-y-5">
+          <PhotoPicker
+            url={photo === undefined ? item.imageUrl : photo?.url}
+            onPick={(file) => setPhoto({ file, url: URL.createObjectURL(file) })}
+            onRemove={() => setPhoto(item.imageUrl ? null : undefined)}
+          />
           <Field label="Item name">
             <input className="input" value={form.name} onChange={set('name')} maxLength={80} required autoFocus />
           </Field>
@@ -138,7 +209,7 @@ function CategoryModal({ category, onClose, onSubmit }) {
   return (
     <Modal open onClose={onClose}>
       <form onSubmit={submit}>
-        <h2 className="text-[24px] font-semibold text-cream">{category.id ? 'Rename category' : 'Add category'}</h2>
+        <h2 className="text-[20px] text-cream">{category.id ? 'Rename category' : 'Add category'}</h2>
         {error && <Banner tone="danger" className="mt-5">{error.message}</Banner>}
         <div className="mt-6">
           <Field label="Category name">
@@ -159,34 +230,111 @@ function IconButton({ label, icon: Icon, danger, ...props }) {
     <button
       aria-label={label}
       title={label}
-      className={`grid size-9 place-items-center rounded-lg text-faint transition-colors ${danger ? 'hover:bg-bad-bg hover:text-bad' : 'hover:bg-ink-700 hover:text-cream'}`}
+      className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors ${danger ? 'text-bad hover:bg-bad-bg' : 'text-muted hover:bg-ink-600 hover:text-cream'}`}
       {...props}
     >
-      <Icon className="size-4" />
+      <Icon className="size-4" strokeWidth={1.6} />
     </button>
   );
 }
 
-/** Categories, items and prices. Every change is on the customer display a moment later. */
+/** Small outlined button with an icon, as on the item cards. */
+function MiniButton({ icon: Icon, danger, children, ...props }) {
+  return (
+    <button
+      className={`inline-flex h-8 items-center gap-2 rounded-lg px-2.5 text-[12px] font-medium ring ring-inset transition-colors ${
+        danger ? 'text-bad ring-bad-ring hover:bg-bad-bg' : 'bg-ink-800 text-cream ring-line-strong hover:bg-ink-600'
+      }`}
+      {...props}
+    >
+      <Icon className="size-3.5" strokeWidth={1.6} />
+      {children}
+    </button>
+  );
+}
+
+function SearchBox({ label, value, onChange }) {
+  return (
+    <div className="relative">
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" strokeWidth={1.6} />
+      <input type="search" className="input h-10 pl-9" placeholder={`${label}…`} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} />
+    </div>
+  );
+}
+
+function ItemCard({ item, category, onEdit, onDelete, onPrice, onAvailable }) {
+  const dim = item.available ? '' : 'opacity-55';
+  return (
+    <li className="flex gap-4 rounded-xl bg-ink-900/60 p-4 ring ring-inset ring-line">
+      <button
+        onClick={onEdit}
+        aria-label={`${item.imageUrl ? 'Change' : 'Add'} photo of ${item.name}`}
+        className={`grid size-20 shrink-0 place-items-center overflow-hidden rounded-lg bg-ink-700 text-faint transition-colors hover:text-brand-300 ${dim}`}
+      >
+        {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" className="size-full object-cover" /> : <ImagePlus className="size-5" strokeWidth={1.4} />}
+      </button>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className={`min-w-[140px] flex-1 ${dim}`}>
+            <p className="item-name [overflow-wrap:anywhere]">{item.name}</p>
+            {category && <p className="mt-0.5 text-[12px] text-faint">{category}</p>}
+            {item.description && <p className="mt-1 text-[13px] leading-relaxed text-muted [overflow-wrap:anywhere]">{item.description}</p>}
+          </div>
+          <span className="flex gap-2">
+            <MiniButton icon={Pencil} aria-label={`Edit ${item.name}`} onClick={onEdit}>Edit</MiniButton>
+            <MiniButton icon={Trash2} danger aria-label={`Delete ${item.name}`} onClick={onDelete}>Delete</MiniButton>
+          </span>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <PriceCell item={item} onSave={onPrice} />
+          <button
+            onClick={onAvailable}
+            title={item.available ? 'Click to mark as sold out' : 'Click to mark as available'}
+            className={`inline-flex h-7 items-center gap-2 rounded-md px-2.5 text-[12px] font-medium ring ring-inset ${item.available ? 'bg-ok-bg text-ok ring-ok-ring' : 'bg-ink-700 text-muted ring-line-strong'}`}
+          >
+            <span className={`size-1.5 rounded-full ${item.available ? 'bg-ok' : 'bg-faint'}`} />
+            {item.available ? 'Available' : 'Sold out'}
+          </button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+const has = (text, q) => text.toLowerCase().includes(q.trim().toLowerCase());
+
+/** Categories on the left, the chosen category's items on the right. Every change is on the customer display a moment later. */
 export default function MenuEditor() {
   const { restaurantId, admin, query } = useRestaurantId();
   const { data, error, reload, setData } = useApi(`/menu/${restaurantId}`);
   const { data: detail, reload: reloadDetail } = useApi(`/restaurants/${restaurantId}`);
   const [modal, setModal] = useState(null); // { type, value }
   const [problem, setProblem] = useState(null);
+  const [chosen, setChosen] = useState(null); // category ID
+  const [findCategory, setFindCategory] = useState('');
+  const [findItem, setFindItem] = useState('');
+  const [filter, setFilter] = useState('all');
 
   if (error && !data) return <ErrorState error={error} onRetry={reload} />;
   if (!data || !detail) return <Spinner />;
   const { categories, items } = data.menu;
   const r = detail.restaurant;
 
+  const current = categories.find((c) => c.id === chosen) || categories[0];
+  const searching = findItem.trim() !== '';
+  // A search looks through the whole menu, not only the chosen category.
+  const scope = searching ? items.filter((i) => has(`${i.name} ${i.description}`, findItem)) : items.filter((i) => i.categoryId === current?.id);
+  const shown = scope.filter((i) => filter === 'all' || i.available === (filter === 'available'));
+  const nameOf = (id) => categories.find((c) => c.id === id)?.name;
+
   /** Every change answers with the whole updated menu. */
-  const run = async (method, path, body) => {
-    const res = await api[method](`/menu${path}${query}`, body);
-    setData(res);
+  const applied = (res) => {
+    setData({ menu: res.menu });
     setProblem(null);
     reloadDetail();
+    return res;
   };
+  const run = async (method, path, body) => applied(await api[method](`/menu${path}${query}`, body));
   /** For inline controls, which have no dialog to show an error in. */
   const quick = (...args) =>
     run(...args).then(
@@ -197,6 +345,10 @@ export default function MenuEditor() {
       },
     );
   const close = () => setModal(null);
+  const choose = (id) => {
+    setChosen(id);
+    setFindItem('');
+  };
 
   return (
     <>
@@ -207,7 +359,7 @@ export default function MenuEditor() {
         action={
           <div className="flex flex-wrap gap-3">
             {admin && <LinkButton to={`/restaurants/${restaurantId}`} variant="secondary" arrow={false}>Back to restaurant</LinkButton>}
-            <Button onClick={() => setModal({ type: 'category', value: {} })}>Add category</Button>
+            <Button arrow={false} onClick={() => setModal({ type: 'category', value: {} })}>Add category</Button>
           </div>
         }
       />
@@ -216,75 +368,97 @@ export default function MenuEditor() {
         <Banner tone="warning" className="mb-6" title="The display is showing the uploaded menu image">
           <span className="flex flex-wrap items-center justify-between gap-4">
             Switch it to the price board to show these items to your guests.
-            <LinkButton to={admin ? `/restaurants/${restaurantId}/display` : '/manager/display'} className="h-9 text-[14px]">Display settings</LinkButton>
+            <LinkButton to={admin ? `/restaurants/${restaurantId}/display` : '/manager/display'} className="h-9">Display settings</LinkButton>
           </span>
         </Banner>
       )}
 
-      {!categories.length && (
+      {!current ? (
         <Card className="px-6 py-14 text-center">
-          <h2 className="text-[26px] font-semibold text-cream">Start with a category</h2>
-          <p className="mx-auto mt-4 max-w-[440px] text-[15px] leading-relaxed text-muted">
-            Group your dishes the way guests look for them, for example Fast Food and Beverages. Then add items with prices.
+          <h2 className="text-[22px] text-cream">Start with a category</h2>
+          <p className="mx-auto mt-3 max-w-[440px] text-[14px] leading-relaxed text-muted">
+            Group your dishes the way guests look for them, for example Fast Food and Beverages. Then add items with photos and prices.
           </p>
         </Card>
-      )}
-
-      <div className="space-y-6">
-        {categories.map((c) => {
-          const own = items.filter((i) => i.categoryId === c.id);
-          return (
-            <Card key={c.id} className="overflow-hidden">
-              <div className="flex flex-wrap items-center gap-2 border-b border-line px-6 py-4">
-                <h2 className="mr-2 min-w-0 text-[20px] font-bold text-flame [overflow-wrap:anywhere]">{c.name}</h2>
-                <span className="text-[13px] text-faint">{plural(own.length, 'item')}</span>
-                <span className="ml-auto flex items-center gap-1">
-                  <IconButton label={`Rename ${c.name}`} icon={Pencil} onClick={() => setModal({ type: 'category', value: c })} />
-                  <IconButton label={`Delete ${c.name}`} icon={Trash2} danger onClick={() => setModal({ type: 'deleteCategory', value: c, count: own.length })} />
-                  <button
-                    onClick={() => setModal({ type: 'item', value: { categoryId: c.id } })}
-                    className="ml-2 inline-flex h-9 items-center gap-2 rounded-lg bg-brand-500/10 px-3 text-[14px] font-medium text-brand-300 ring-1 ring-inset ring-brand-500/40 hover:bg-brand-500 hover:text-on-brand"
-                  >
-                    <Plus className="size-4" /> Add item
-                  </button>
-                </span>
-              </div>
-              {own.length ? (
-                <ul className="divide-y divide-line/60">
-                  {own.map((i) => (
-                    <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-6 py-4">
-                      <div className={`min-w-[180px] flex-1 ${i.available ? '' : 'opacity-60'}`}>
-                        <p className="item-name [overflow-wrap:anywhere]">{i.name}</p>
-                        {i.description && <p className="mt-1 text-[13px] leading-relaxed text-muted [overflow-wrap:anywhere]">{i.description}</p>}
-                      </div>
-                      <PriceCell item={i} onSave={(body) => quick('put', `/items/${i.id}`, body)} />
-                      <button
-                        onClick={() => quick('put', `/items/${i.id}`, { available: !i.available })}
-                        title={i.available ? 'Click to mark as sold out' : 'Click to mark as available'}
-                        className={`h-8 w-[96px] rounded-full text-[12px] font-medium ring-1 ring-inset ${i.available ? 'bg-ok-bg text-ok ring-ok-ring' : 'bg-ink-700 text-muted ring-line'}`}
-                      >
-                        {i.available ? 'Available' : 'Sold out'}
+      ) : (
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,2fr)_3fr]">
+          <Card className="p-4 lg:sticky lg:top-[92px]">
+            <h2 className="px-2 pb-3 pt-1 text-[17px] text-cream">Categories</h2>
+            <SearchBox label="Search categories" value={findCategory} onChange={setFindCategory} />
+            <ul className="mt-3 max-h-[260px] space-y-1 overflow-y-auto lg:max-h-[calc(100vh-260px)]">
+              {categories
+                .filter((c) => has(c.name, findCategory))
+                .map((c) => {
+                  const count = items.filter((i) => i.categoryId === c.id).length;
+                  const active = !searching && c.id === current.id;
+                  return (
+                    <li key={c.id} className={`flex items-center gap-1 rounded-lg pr-2 transition-colors ${active ? 'bg-ink-700' : 'hover:bg-ink-700/50'}`}>
+                      <button aria-current={active || undefined} onClick={() => choose(c.id)} className="min-w-0 flex-1 px-3 py-3 text-left">
+                        <span className={`block text-[14px] font-medium [overflow-wrap:anywhere] ${active ? 'text-brand-300' : 'text-cream'}`}>{c.name}</span>
+                        <span className="mt-0.5 block text-[12px] text-muted">{plural(count, 'item')}</span>
                       </button>
-                      <span className="flex">
-                        <IconButton label={`Edit ${i.name}`} icon={Pencil} onClick={() => setModal({ type: 'item', value: i })} />
-                        <IconButton label={`Delete ${i.name}`} icon={Trash2} danger onClick={() => setModal({ type: 'deleteItem', value: i })} />
-                      </span>
+                      <IconButton label={`Rename ${c.name}`} icon={Pencil} onClick={() => setModal({ type: 'category', value: c })} />
+                      <IconButton label={`Delete ${c.name}`} icon={Trash2} danger onClick={() => setModal({ type: 'deleteCategory', value: c, count })} />
                     </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="px-6 py-6 text-[14px] text-muted">No items yet. Guests see this category once it has one.</p>
-              )}
-            </Card>
-          );
-        })}
-      </div>
+                  );
+                })}
+            </ul>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="text-[17px] text-cream [overflow-wrap:anywhere]">{searching ? 'Search results' : current.name}</h2>
+                <p className="mt-1 text-[13px] text-muted">{plural(shown.length, 'item')}</p>
+              </div>
+              <button
+                onClick={() => setModal({ type: 'item', value: { categoryId: current.id } })}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-500 px-4 text-[14px] font-medium text-on-brand transition-colors hover:bg-brand-400"
+              >
+                <Plus className="size-4" strokeWidth={1.8} /> Add item
+              </button>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_150px]">
+              <SearchBox label="Search the menu" value={findItem} onChange={setFindItem} />
+              <select className="input h-10" aria-label="Show items" value={filter} onChange={(e) => setFilter(e.target.value)}>
+                <option value="all">All items</option>
+                <option value="available">Available</option>
+                <option value="soldout">Sold out</option>
+              </select>
+            </div>
+            {shown.length ? (
+              <ul className="mt-4 space-y-3">
+                {shown.map((i) => (
+                  <ItemCard
+                    key={i.id}
+                    item={i}
+                    category={searching ? nameOf(i.categoryId) : null}
+                    onEdit={() => setModal({ type: 'item', value: i })}
+                    onDelete={() => setModal({ type: 'deleteItem', value: i })}
+                    onPrice={(body) => quick('put', `/items/${i.id}`, body)}
+                    onAvailable={() => quick('put', `/items/${i.id}`, { available: !i.available })}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="py-12 text-center text-[14px] text-muted">
+                {searching || scope.length ? 'No items match.' : 'No items yet. Guests see this category once it has one.'}
+              </p>
+            )}
+          </Card>
+        </div>
+      )}
 
       {modal?.type === 'category' && (
         <CategoryModal
           category={modal.value}
           onClose={close}
-          onSubmit={(body) => (modal.value.id ? run('put', `/categories/${modal.value.id}`, body) : run('post', '/categories', body))}
+          onSubmit={async (body) => {
+            if (modal.value.id) return run('put', `/categories/${modal.value.id}`, body);
+            const { menu } = await run('post', '/categories', body);
+            setFindCategory('');
+            choose(menu.categories.at(-1).id); // new categories are added at the end
+          }}
         />
       )}
       {modal?.type === 'item' && (
@@ -292,7 +466,10 @@ export default function MenuEditor() {
           item={modal.value}
           categories={categories}
           onClose={close}
-          onSubmit={(body) => (modal.value.id ? run('put', `/items/${modal.value.id}`, body) : run('post', '/items', body))}
+          onSave={async (id, body) => (id ? run('put', `/items/${id}`, body).then(() => id) : (await run('post', '/items', body)).itemId)}
+          onPhoto={async (id, file) =>
+            file ? applied(await uploadItemPhoto(restaurantId, id, await shrinkImage(file))) : run('del', `/items/${id}/image`)
+          }
         />
       )}
       {modal?.type === 'deleteItem' && (
